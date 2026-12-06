@@ -280,6 +280,41 @@
         </div>
       </div>
 
+      <!-- Google Sheet Auto-Sync Bar (Permanent Cloud Backup) -->
+      <div class="gsheet-box" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:16px 18px; margin-bottom:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <strong style="color:#166534; font-size:15px;">📊 Google Sheet Live Auto-Sync (কাস্টমার ডেটা পার্মানেন্ট ব্যাকআপ)</strong>
+            <div style="font-size:12px; color:#15803d; margin-top:2px;">গুগল শিট লিংক অ্যাড করলে সব কাস্টমারের তথ্য অটোমেটিক গুগল শিটে আপডেট হবে এবং সাইট আপডেট হলেও কখনো ডিলিট হবে না।</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" style="padding:7px 12px; font-size:12px;" onclick="openSheetScriptModal()">📋 Apps Script কোড</button>
+            <button type="button" class="btn btn-outline" style="padding:7px 12px; font-size:12px;" onclick="exportCustomersCsv()">📥 Export CSV</button>
+            <button type="button" class="btn btn-outline" style="padding:7px 12px; font-size:12px;" onclick="openGoogleSheetLink()">🔗 Open Sheet ↗</button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+          <div>
+            <label style="display:block; font-size:11px; font-weight:700; color:#166534; margin-bottom:4px;">Google Sheet Link (গুগল শিট লিংক)</label>
+            <input id="gsheet-url" placeholder="https://docs.google.com/spreadsheets/d/..." style="width:100%; padding:9px 12px; border:1px solid #86efac; border-radius:8px; font-size:13px; background:#fff;">
+          </div>
+          <div>
+            <label style="display:block; font-size:11px; font-weight:700; color:#166534; margin-bottom:4px;">Google Apps Script Web App URL (Auto-Update Webhook)</label>
+            <input id="gscript-url" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; padding:9px 12px; border:1px solid #86efac; border-radius:8px; font-size:13px; background:#fff;">
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <small id="gsheet-status" style="color:#166534; font-weight:600; font-size:12px;">Status: Ready (Paste Google Sheet link & click Save)</small>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" style="padding:7px 12px; font-size:12px;" onclick="saveGoogleSheetConfig()">💾 Save Link</button>
+            <button type="button" class="btn btn-outline" style="padding:7px 12px; font-size:12px;" onclick="pullCustomersFromGoogleSheet(false)">⬇️ Load from Sheet</button>
+            <button type="button" class="primary" style="padding:7px 14px; font-size:12px; background:#16a34a;" onclick="pushAllCustomersToGoogleSheet(false)">☁️ Sync All to Google Sheet</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Customer Search & Filter Toolbar -->
       <div class="tools">
         <div class="search-box">
@@ -847,6 +882,26 @@
           <button class="primary" type="submit">Create Admin Account</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Google Apps Script Setup Modal -->
+  <div class="modal" id="sheetScriptModal">
+    <div class="dialog" style="width:min(640px, 100%);">
+      <div class="panelhead modal-header">
+        <h2>📋 Google Sheet Auto-Sync Apps Script Setup</h2>
+        <button class="iconbtn" onclick="closeSheetScriptModal()">&times;</button>
+      </div>
+      <p style="font-size:13px; color:#475569; margin:0 0 10px; line-height:1.6;">
+        ১. আপনার Google Sheet ওপেন করুন → <strong>Extensions → Apps Script</strong> এ যান।<br>
+        ২. নিচের কোডটি পেস্ট করে সেভ করুন → <strong>Deploy → New deployment → Web app</strong> সিলেক্ট করুন।<br>
+        ৩. <em>Who has access:</em> <strong>Anyone</strong> দিয়ে Deploy করুন এবং প্রাপ্ত Web App URL-টি এখানে <strong>Google Apps Script Web App URL</strong> ঘরে বসিয়ে Save করুন!
+      </p>
+      <textarea id="apps-script-code-box" readonly rows="13" style="width:100%; font-family:monospace; font-size:12px; padding:12px; border:1px solid #cbd5e1; border-radius:10px; background:#0f172a; color:#93c5fd;"></textarea>
+      <div class="formactions">
+        <button type="button" class="secondary" onclick="closeSheetScriptModal()">Close</button>
+        <button type="button" class="primary" onclick="copyAppsScriptCode()">📋 Copy Script Code</button>
+      </div>
     </div>
   </div>
 

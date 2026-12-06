@@ -442,14 +442,16 @@
       $('cp-login-form').requestSubmit();
     }
 
-    // Fetch and merge live customers from Main Website Signups + Admin Panel + LocalStorage
+    // Fetch and merge live customers from Google Sheet + Admin LocalStorage + Main Website Signups + customers.json
     async function fetchAllLiveCustomers() {
       const merged = [];
       const seen = new Set();
+      const deletedIds = new Set(JSON.parse(localStorage.getItem('sazibtv_deleted_customers_v1') || '[]'));
+
       const addList = (arr) => {
         if (!Array.isArray(arr)) return;
         for (const c of arr) {
-          if (!c) continue;
+          if (!c || deletedIds.has(c.id)) continue;
           const key = (c.phone || c.email || c.id || '').toString().trim().toLowerCase();
           if (!key || seen.has(key)) continue;
           seen.add(key);
@@ -458,20 +460,30 @@
       };
 
       const ts = Date.now();
-      const [mainRes, adminRes] = await Promise.allSettled([
+      let gscriptUrl = '';
+      try {
+        const gsCfg = JSON.parse(localStorage.getItem('sazibtv_gsheet_config_v1') || '{}');
+        gscriptUrl = gsCfg.scriptUrl || '';
+      } catch {}
+
+      const fetches = [
         fetch(`https://sazib-tv.vercel.app/api/customers?t=${ts}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : []),
         fetch(`/customers.json?t=${ts}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : [])
-      ]);
+      ];
+      if (gscriptUrl) {
+        fetches.unshift(fetch(`${gscriptUrl}?t=${ts}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : []));
+      }
 
-      if (mainRes.status === 'fulfilled') addList(mainRes.value);
-      if (adminRes.status === 'fulfilled') addList(adminRes.value);
+      const results = await Promise.allSettled(fetches);
+      for (const r of results) {
+        if (r.status === 'fulfilled') addList(r.value);
+      }
 
       try {
         const localAdmin = JSON.parse(localStorage.getItem('sazibtv_admin_customers_v2') || '[]');
         addList(localAdmin);
       } catch {}
 
-      addList(window.INITIAL_CUSTOMERS || []);
       return merged;
     }
 
@@ -480,22 +492,7 @@
       const identifier = $('login-identifier').value.trim();
       const code = $('login-code').value.trim();
 
-      try {
-        const res = await fetch('/api/customer/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ identifier, code })
-        });
-        if (res.ok) {
-          const data = await res.json();
-          currentCustomer = data.customer;
-          localStorage.setItem('sazibtv_customer_session', JSON.stringify(currentCustomer));
-          loadCustomerApp();
-          return;
-        }
-      } catch (err) {}
-
-      // Live lookup across Main Website Signups (sazib-tv.vercel.app/api/customers) + Admin Panel
+      // Strict Customer Portal Verification: Must exist in Customer Portal Database!
       const custs = await fetchAllLiveCustomers();
       const cleanIdent = identifier.toLowerCase();
       const cleanCode = code.toUpperCase();
@@ -506,32 +503,42 @@
          (c.activationCode && String(c.activationCode).toUpperCase() === cleanCode))
       );
 
-      if (found) {
-        if (found.status === 'blocked') {
-          showToast('Your account has been suspended by Admin.', 'error');
-          return;
-        }
-        currentCustomer = found;
-        localStorage.setItem('sazibtv_customer_session', JSON.stringify(currentCustomer));
-        loadCustomerApp();
-        showToast(`Welcome, ${found.name}!`, 'success');
+      if (!found) {
+        showToast('কাস্টমার পোর্টালে আপনার তথ্য পাওয়া যায়নি। অ্যাক্সেস পেতে অ্যাডমিনের সাথে যোগাযোগ করুন (01614703406)।', 'error');
         return;
       }
 
-      showToast('Invalid phone/email or activation code', 'error');
+      if (found.status === 'blocked') {
+        showToast('আপনার অ্যাকাউন্টটি অ্যাডমিন ব্লক করেছেন।', 'error');
+        return;
+      }
+
+      const today = new Date().toISOString().split('T')[0];
+      if (found.expiresAt && found.expiresAt < today) {
+        showToast(`আপনার সাবস্ক্রিপশনের মেয়াদ (${found.expiresAt}) শেষ হয়ে গেছে।`, 'error');
+        return;
+      }
+
+      currentCustomer = found;
+      localStorage.setItem('sazibtv_customer_session', JSON.stringify(currentCustomer));
+      loadCustomerApp();
+      showToast(`Welcome, ${found.name}!`, 'success');
     };
 
-    function customerLogout() {
+    function customerLogout(reason = '') {
       localStorage.removeItem('sazibtv_customer_session');
       currentCustomer = null;
-      if (hls) hls.destroy();
+      if (hls) { hls.destroy(); hls = null; }
+      const video = $('cpVideoPlayer');
+      if (video) { video.pause(); video.removeAttribute('src'); }
       $('cp-user-header').style.display = 'none';
       $('cp-app-view').style.display = 'none';
       $('cp-login-view').style.display = 'grid';
+      if (reason) showToast(reason, 'error');
     }
 
     async function loadCustomerApp() {
-      // Refresh latest customer record from Main Site / Admin Panel
+      // Strict Live Verification: Ensure customer STILL exists & is active in Customer Portal DB
       try {
         const allLatest = await fetchAllLiveCustomers();
         const latest = allLatest.find(c =>
@@ -539,10 +546,16 @@
           (currentCustomer.phone && c.phone === currentCustomer.phone) ||
           (currentCustomer.email && c.email === currentCustomer.email)
         );
-        if (latest) {
-          currentCustomer = { ...currentCustomer, ...latest };
-          localStorage.setItem('sazibtv_customer_session', JSON.stringify(currentCustomer));
+        if (!latest) {
+          customerLogout('কাস্টমার পোর্টালে আপনার তথ্য নেই বা রিমুভ করা হয়েছে। অ্যাক্সেস বন্ধ করা হয়েছে।');
+          return;
         }
+        if (latest.status === 'blocked') {
+          customerLogout('আপনার অ্যাকাউন্টটি অ্যাডমিন ব্লক করেছেন।');
+          return;
+        }
+        currentCustomer = { ...currentCustomer, ...latest };
+        localStorage.setItem('sazibtv_customer_session', JSON.stringify(currentCustomer));
       } catch {}
 
       $('cp-login-view').style.display = 'none';

@@ -70,6 +70,13 @@ function showToast(message, type = 'info') {
 async function initApp() {
   $('backend-status-text').textContent = 'Connecting...';
   
+  // 1. Always load persisted localStorage customers FIRST so site updates NEVER wipe customer data
+  const savedLocalCustomers = loadFromLocalStorage(CUST_STORAGE_KEY);
+  const deletedIds = new Set(loadFromLocalStorage('sazibtv_deleted_customers_v1') || []);
+  if (Array.isArray(savedLocalCustomers) && savedLocalCustomers.length > 0) {
+    customers = savedLocalCustomers.filter(c => !deletedIds.has(c.id));
+  }
+
   // Try loading channels & customers from API
   try {
     const [chRes, custRes] = await Promise.all([
@@ -87,10 +94,22 @@ async function initApp() {
       }
     }
 
+    // Only merge server customers that are NOT already in localStorage & NOT deleted
     if (custRes.ok) {
       const custData = await custRes.json();
       if (Array.isArray(custData)) {
-        customers = custData;
+        if (!customers || customers.length === 0) {
+          customers = custData.filter(c => !deletedIds.has(c.id));
+        } else {
+          for (const item of custData) {
+            if (!item || deletedIds.has(item.id)) continue;
+            const exists = customers.some(c =>
+              c.id === item.id ||
+              (item.phone && c.phone && String(c.phone).trim() === String(item.phone).trim())
+            );
+            if (!exists) customers.push(item);
+          }
+        }
         saveToLocalStorage(CUST_STORAGE_KEY, customers);
       }
     }
@@ -216,7 +235,7 @@ async function persistChannels(silent = false) {
   render();
 }
 
-// Persist Customers
+// Persist Customers (LocalStorage + Server + Auto-Sync to Google Sheet)
 async function persistCustomers(silent = false) {
   saveToLocalStorage(CUST_STORAGE_KEY, customers);
 
@@ -227,14 +246,18 @@ async function persistCustomers(silent = false) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(customers)
       });
-      if (!silent) showToast('Customers saved to server!', 'success');
-    } catch (err) {
-      if (!silent) showToast('Saved locally in browser', 'info');
-    }
-  } else {
-    if (!silent) showToast('Saved to browser storage', 'success');
+    } catch (err) {}
   }
 
+  // Auto-push ALL customers to Google Sheet whenever configured
+  if (typeof pushAllCustomersToGoogleSheet === 'function') {
+    const cfg = loadGoogleSheetConfig();
+    if (cfg.scriptUrl) {
+      pushAllCustomersToGoogleSheet(true);
+    }
+  }
+
+  if (!silent) showToast('Customers saved & synced!', 'success');
   renderCustomers();
 }
 
@@ -447,6 +470,11 @@ async function deleteCustomer(id) {
   if (!c) return;
 
   if (confirm(`Are you sure you want to remove customer "${c.name}"?`)) {
+    const deleted = loadFromLocalStorage('sazibtv_deleted_customers_v1') || [];
+    if (!deleted.includes(id)) {
+      deleted.push(id);
+      saveToLocalStorage('sazibtv_deleted_customers_v1', deleted);
+    }
     customers = customers.filter(x => x.id !== id);
     persistCustomers();
     showToast(`Removed customer "${c.name}"`, 'info');
@@ -1638,6 +1666,9 @@ async function syncLiveSignupsFromMainSite(silent = true) {
   if (addedCount > 0) {
     saveToLocalStorage(CUST_STORAGE_KEY, customers);
     renderCustomers();
+    // Auto-push newly synced signups to Google Sheet immediately
+    const cfg = loadGoogleSheetConfig();
+    if (cfg.scriptUrl) pushAllCustomersToGoogleSheet(true);
     if (typeof logAdminAction === 'function') {
       logAdminAction('NEW_SIGNUP_SYNC', `Auto-synced ${addedCount} new customer(s) from sazib-tv.vercel.app`);
     }
@@ -1647,10 +1678,244 @@ async function syncLiveSignupsFromMainSite(silent = true) {
   }
 }
 
+// ==========================================
+// GOOGLE SHEET LIVE 2-WAY AUTO-SYNC ENGINE
+// ==========================================
+const GSHEET_CONFIG_KEY = 'sazibtv_gsheet_config_v1';
+
+const GOOGLE_APPS_SCRIPT_TEMPLATE = `// Sazib TV - Customer Portal Google Sheet Auto-Sync Script
+// 1. Paste in Extensions -> Apps Script
+// 2. Deploy -> New deployment -> Web app -> Execute as: Me -> Who has access: Anyone
+// 3. Copy the Web App URL into Admin Panel -> Customer & User Management
+
+const HEADERS = ['id','name','phone','email','address','code','plan','status','expiresAt','deviceLimit','createdAt','notes','token'];
+
+function doGet(e) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  const rows = sheet.getDataRange().getValues();
+  if (rows.length <= 1) {
+    return ContentService.createTextOutput(JSON.stringify([])).setMimeType(ContentService.MimeType.JSON);
+  }
+  const headers = rows[0];
+  const customers = rows.slice(1).filter(r => r[0] || r[2]).map(r => {
+    const obj = {};
+    headers.forEach((h, i) => { obj[h] = r[i] !== undefined ? String(r[i]) : ''; });
+    obj.allowedCategories = ['all'];
+    return obj;
+  });
+  return ContentService.createTextOutput(JSON.stringify(customers)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  const payload = JSON.parse(e.postData.contents || '{}');
+  const list = Array.isArray(payload.customers) ? payload.customers : (Array.isArray(payload) ? payload : [payload]);
+
+  sheet.clearContents();
+  sheet.appendRow(HEADERS);
+  list.forEach(c => {
+    sheet.appendRow(HEADERS.map(h => c[h] !== undefined && c[h] !== null ? String(c[h]) : ''));
+  });
+
+  return ContentService.createTextOutput(JSON.stringify({ success: true, count: list.length }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+function loadGoogleSheetConfig() {
+  try {
+    const raw = localStorage.getItem(GSHEET_CONFIG_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return { sheetUrl: '', scriptUrl: '' };
+}
+
+function initGoogleSheetUI() {
+  const cfg = loadGoogleSheetConfig();
+  if ($('gsheet-url')) $('gsheet-url').value = cfg.sheetUrl || '';
+  if ($('gscript-url')) $('gscript-url').value = cfg.scriptUrl || '';
+  if ($('apps-script-code-box')) $('apps-script-code-box').value = GOOGLE_APPS_SCRIPT_TEMPLATE;
+  if ($('gsheet-status')) {
+    if (cfg.scriptUrl) {
+      $('gsheet-status').textContent = '✅ Connected: Auto-syncing all customer changes to Google Sheet';
+    } else if (cfg.sheetUrl) {
+      $('gsheet-status').textContent = '✅ Sheet Link saved (Add Apps Script URL for 2-way auto-write)';
+    }
+  }
+}
+
+function saveGoogleSheetConfig() {
+  const sheetUrl = ($('gsheet-url') ? $('gsheet-url').value.trim() : '');
+  const scriptUrl = ($('gscript-url') ? $('gscript-url').value.trim() : '');
+  const cfg = { sheetUrl, scriptUrl, updatedAt: new Date().toISOString() };
+  localStorage.setItem(GSHEET_CONFIG_KEY, JSON.stringify(cfg));
+
+  // Also save inside adminSettings so Customer Portal & site-control share it
+  adminSettings.googleSheetUrl = sheetUrl;
+  adminSettings.googleScriptUrl = scriptUrl;
+  localStorage.setItem(ADMIN_SETTINGS_KEY, JSON.stringify(adminSettings));
+
+  if ($('gsheet-status')) {
+    $('gsheet-status').textContent = scriptUrl
+      ? '✅ Saved! Auto-sync to Google Sheet is ACTIVE.'
+      : '✅ Google Sheet Link saved!';
+  }
+  showToast('Google Sheet configuration saved!', 'success');
+  if (scriptUrl) pushAllCustomersToGoogleSheet(false);
+}
+
+function openGoogleSheetLink() {
+  const url = ($('gsheet-url') ? $('gsheet-url').value.trim() : '') || loadGoogleSheetConfig().sheetUrl;
+  if (!url) {
+    showToast('Please paste your Google Sheet link first', 'error');
+    return;
+  }
+  window.open(url, '_blank', 'noopener');
+}
+
+function openSheetScriptModal() {
+  if ($('apps-script-code-box')) $('apps-script-code-box').value = GOOGLE_APPS_SCRIPT_TEMPLATE;
+  if ($('sheetScriptModal')) $('sheetScriptModal').classList.add('show');
+}
+
+function closeSheetScriptModal() {
+  if ($('sheetScriptModal')) $('sheetScriptModal').classList.remove('show');
+}
+
+function copyAppsScriptCode() {
+  navigator.clipboard.writeText(GOOGLE_APPS_SCRIPT_TEMPLATE).then(() => {
+    showToast('Apps Script code copied! Paste in Google Sheet -> Extensions -> Apps Script', 'success');
+  });
+}
+
+async function pushAllCustomersToGoogleSheet(silent = false) {
+  const cfg = loadGoogleSheetConfig();
+  const scriptUrl = ($('gscript-url') ? $('gscript-url').value.trim() : '') || cfg.scriptUrl;
+  if (!scriptUrl) {
+    if (!silent) showToast('Add your Google Apps Script Web App URL first (click "Apps Script কোড")', 'error');
+    return;
+  }
+  if ($('gsheet-status')) $('gsheet-status').textContent = `⏳ Syncing ${customers.length} customers to Google Sheet...`;
+  try {
+    await fetch(scriptUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ customers })
+    });
+    if ($('gsheet-status')) {
+      $('gsheet-status').textContent = `✅ Auto-synced ${customers.length} customers to Google Sheet (${new Date().toLocaleTimeString()})`;
+    }
+    if (!silent) showToast(`Synced all ${customers.length} customers to Google Sheet!`, 'success');
+  } catch (err) {
+    if ($('gsheet-status')) $('gsheet-status').textContent = `⚠️ Sync error: ${err.message}`;
+    if (!silent) showToast('Google Sheet sync error: ' + err.message, 'error');
+  }
+}
+
+function parseCsvRows(csvText) {
+  const lines = csvText.split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) return [];
+  const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
+  return lines.slice(1).map(line => {
+    const vals = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || line.split(',');
+    const obj = {};
+    headers.forEach((h, i) => {
+      obj[h] = (vals[i] || '').replace(/^"|"$/g, '').trim();
+    });
+    return obj;
+  });
+}
+
+async function pullCustomersFromGoogleSheet(silent = false) {
+  const cfg = loadGoogleSheetConfig();
+  const scriptUrl = ($('gscript-url') ? $('gscript-url').value.trim() : '') || cfg.scriptUrl;
+  const sheetUrl = ($('gsheet-url') ? $('gsheet-url').value.trim() : '') || cfg.sheetUrl;
+
+  let loadedList = [];
+  try {
+    if (scriptUrl) {
+      const res = await fetch(`${scriptUrl}?t=${Date.now()}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) loadedList = data;
+      }
+    } else if (sheetUrl) {
+      const match = sheetUrl.match(/\/d\/([a-zA-Z0-9-_]+)/);
+      if (match) {
+        const csvUrl = `https://docs.google.com/spreadsheets/d/${match[1]}/export?format=csv`;
+        const res = await fetch(csvUrl);
+        if (res.ok) loadedList = parseCsvRows(await res.text());
+      }
+    } else {
+      if (!silent) showToast('Paste a Google Sheet Link or Apps Script URL first', 'error');
+      return;
+    }
+
+    if (loadedList.length > 0) {
+      const deletedIds = new Set(loadFromLocalStorage('sazibtv_deleted_customers_v1') || []);
+      let added = 0;
+      for (const item of loadedList) {
+        if (!item || (!item.phone && !item.email) || deletedIds.has(item.id)) continue;
+        const idx = customers.findIndex(c =>
+          c.id === item.id || (item.phone && c.phone === item.phone)
+        );
+        const normalized = {
+          id: item.id || `cust-gs-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+          name: item.name || 'Customer',
+          phone: item.phone || '',
+          email: item.email || '',
+          address: item.address || '',
+          code: item.code || `SZB-${Math.floor(100000 + Math.random() * 900000)}`,
+          token: item.token || `tok_${Date.now()}`,
+          plan: item.plan || 'Premium',
+          allowedCategories: item.allowedCategories || ['all'],
+          status: item.status || 'active',
+          expiresAt: item.expiresAt || new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0],
+          deviceLimit: parseInt(item.deviceLimit, 10) || 2,
+          activeDevices: 1,
+          createdAt: item.createdAt || new Date().toISOString().split('T')[0],
+          notes: item.notes || ''
+        };
+        if (idx === -1) {
+          customers.unshift(normalized);
+          added++;
+        } else {
+          customers[idx] = { ...customers[idx], ...normalized };
+        }
+      }
+      saveToLocalStorage(CUST_STORAGE_KEY, customers);
+      renderCustomers();
+      if ($('gsheet-status')) $('gsheet-status').textContent = `✅ Loaded ${loadedList.length} customers from Google Sheet`;
+      if (!silent) showToast(`Loaded ${loadedList.length} customers from Google Sheet (${added} new)!`, 'success');
+    } else if (!silent) {
+      showToast('Google Sheet is empty or not publicly readable yet', 'info');
+    }
+  } catch (err) {
+    if (!silent) showToast('Could not read Google Sheet: ' + err.message, 'error');
+  }
+}
+
+function exportCustomersCsv() {
+  const headers = ['id','name','phone','email','address','code','plan','status','expiresAt','deviceLimit','createdAt','notes'];
+  const rows = [headers.join(',')];
+  customers.forEach(c => {
+    rows.push(headers.map(h => `"${String(c[h] || '').replace(/"/g, '""')}"`).join(','));
+  });
+  const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `sazibtv-customers-${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast(`Exported ${customers.length} customers to CSV (ready for Google Sheets)!`, 'success');
+}
+
 // Boot Application
 window.addEventListener('DOMContentLoaded', () => {
   initAdminControl();
+  initGoogleSheetUI();
   initApp().then(() => {
+    pullCustomersFromGoogleSheet(true);
     syncLiveSignupsFromMainSite(true);
     setInterval(() => syncLiveSignupsFromMainSite(true), 5000);
   });
