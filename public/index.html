@@ -774,11 +774,13 @@
 
         <label>
           Subscription Expiry Date *
-          <div style="display:flex; gap:8px; align-items:center;">
-            <input id="cust-expiry" type="date" required style="flex:1;">
-            <button type="button" class="btn btn-outline" onclick="setExpiryQuick(30)">+1 Mo</button>
-            <button type="button" class="btn btn-outline" onclick="setExpiryQuick(90)">+3 Mo</button>
-            <button type="button" class="btn btn-outline" onclick="setExpiryQuick(365)">+1 Yr</button>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:6px;">
+            <input id="cust-expiry" type="date" required style="flex:1; min-width:150px; margin-top:0;">
+            <button type="button" class="btn btn-outline" style="padding:8px 10px; font-size:12px;" onclick="setExpiryQuick(7)">+7 Days</button>
+            <button type="button" class="btn btn-outline" style="padding:8px 10px; font-size:12px;" onclick="setExpiryQuick(15)">+15 Days</button>
+            <button type="button" class="btn btn-outline" style="padding:8px 10px; font-size:12px;" onclick="setExpiryQuick(30)">+1 Mo</button>
+            <button type="button" class="btn btn-outline" style="padding:8px 10px; font-size:12px;" onclick="setExpiryQuick(90)">+3 Mo</button>
+            <button type="button" class="btn btn-outline" style="padding:8px 10px; font-size:12px;" onclick="setExpiryQuick(365)">+1 Yr</button>
           </div>
         </label>
 
@@ -824,6 +826,14 @@
       </div>
 
       <div style="display:grid; gap:10px; margin-bottom:20px;">
+        <button class="btn btn-outline" style="justify-content:space-between;" onclick="executeRenew(7)">
+          <span>+ 7 Days (Weekly Plan)</span>
+          <span style="color:#2563eb; font-weight:700;">Select ›</span>
+        </button>
+        <button class="btn btn-outline" style="justify-content:space-between;" onclick="executeRenew(15)">
+          <span>+ 15 Days (Half-Month Plan)</span>
+          <span style="color:#2563eb; font-weight:700;">Select ›</span>
+        </button>
         <button class="btn btn-outline" style="justify-content:space-between;" onclick="executeRenew(30)">
           <span>+ 1 Month (30 Days)</span>
           <span style="color:#2563eb; font-weight:700;">Select ›</span>
