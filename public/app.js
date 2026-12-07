@@ -235,9 +235,10 @@ async function persistChannels(silent = false) {
   render();
 }
 
-// Persist Customers (LocalStorage + Server + Auto-Sync to Google Sheet)
+// Persist Customers (Permanent LocalStorage Backup + Main Site Live Sync + Google Sheet Auto-Sync)
 async function persistCustomers(silent = false) {
   saveToLocalStorage(CUST_STORAGE_KEY, customers);
+  saveToLocalStorage('sazibtv_admin_customers_permanent_backup', customers);
 
   if (isServerMode) {
     try {
@@ -248,6 +249,15 @@ async function persistCustomers(silent = false) {
       });
     } catch (err) {}
   }
+
+  // Immediately sync updated customer list to main website (/api/customers) for live access control
+  try {
+    fetch('https://sazib-tv.vercel.app/api/customers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'sync', customers })
+    }).catch(() => {});
+  } catch {}
 
   // Auto-push ALL customers to Google Sheet whenever configured
   if (typeof pushAllCustomersToGoogleSheet === 'function') {
@@ -476,8 +486,16 @@ async function deleteCustomer(id) {
       saveToLocalStorage('sazibtv_deleted_customers_v1', deleted);
     }
     customers = customers.filter(x => x.id !== id);
+    // Immediately revoke customer on main website /api/customers
+    try {
+      fetch('https://sazib-tv.vercel.app/api/customers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'remove', id: c.id, phone: c.phone, email: c.email })
+      }).catch(() => {});
+    } catch {}
     persistCustomers();
-    showToast(`Removed customer "${c.name}"`, 'info');
+    showToast(`Removed customer "${c.name}" & revoked access`, 'info');
   }
 }
 
