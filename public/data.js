@@ -1,4 +1,4 @@
-// Auto-synced Sazib TV Channel Database (319 channels)
+// Auto-synced Sazib TV Channel Database (318 channels)
 window.DEFAULT_CHANNELS = [
   {
     "id": "doc-natgeo-tv",
@@ -45,14 +45,6 @@ window.DEFAULT_CHANNELS = [
     "group": "Bangladesh",
     "logo": "",
     "webUrl": "https://www.youtube.com/@ProthomAlo/live"
-  },
-  {
-    "id": "bd-live-kaler-kantho-live",
-    "name": "Kaler Kantho Live",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UC4T3vTp4C37yIIRwXGgwJnQ&autoplay=1&rel=0",
-    "group": "Bangladesh",
-    "logo": "",
-    "webUrl": "https://www.youtube.com/@KalerKantho/live"
   },
   {
     "id": "bd-live-dhaka-post-live",

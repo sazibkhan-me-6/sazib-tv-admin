@@ -46,14 +46,6 @@
     "webUrl": "https://www.youtube.com/@ProthomAlo/live"
   },
   {
-    "id": "bd-live-kaler-kantho-live",
-    "name": "Kaler Kantho Live",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UC4T3vTp4C37yIIRwXGgwJnQ&autoplay=1&rel=0",
-    "group": "Bangladesh",
-    "logo": "",
-    "webUrl": "https://www.youtube.com/@KalerKantho/live"
-  },
-  {
     "id": "bd-live-dhaka-post-live",
     "name": "Dhaka Post Live",
     "url": "https://www.youtube.com/embed/live_stream?channel=UCI_ANQpJ3dxPimvPszWg60w&autoplay=1&rel=0",
