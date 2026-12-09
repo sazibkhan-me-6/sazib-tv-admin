@@ -422,6 +422,7 @@ function handleCustomerFilters() {
 
 // Customer Modal (Add / Edit)
 function openCustomerModal(c = null) {
+  if (!requirePermission('customers')) return;
   $('custForm').reset();
   $('cust-id').value = c?.id || '';
   $('cust-name').value = c?.name || '';
@@ -467,6 +468,7 @@ function copyCustomerM3u(url) {
 }
 
 async function toggleCustomerStatus(id) {
+  if (!requirePermission('customers')) return;
   const c = customers.find(x => x.id === id);
   if (!c) return;
 
@@ -476,6 +478,7 @@ async function toggleCustomerStatus(id) {
 }
 
 async function deleteCustomer(id) {
+  if (!requirePermission('customers')) return;
   const c = customers.find(x => x.id === id);
   if (!c) return;
 
@@ -501,6 +504,7 @@ async function deleteCustomer(id) {
 
 // Renew Modal Handlers
 function openRenewModal(id) {
+  if (!requirePermission('customers')) return;
   const c = customers.find(x => x.id === id);
   if (!c) return;
   selectedCustomerForRenew = c;
@@ -800,6 +804,7 @@ function nextPage() {
 }
 
 function openModal(channel = null) {
+  if (!requirePermission('channels')) return;
   $('form').reset();
   $('id').value = channel?.id || '';
   $('name').value = channel?.name || '';
@@ -836,6 +841,7 @@ function editChannel(id) {
 }
 
 function toggleStatus(id) {
+  if (!requirePermission('channels')) return;
   const c = channels.find(x => x.id === id);
   if (c) {
     c.active = c.active === false ? true : false;
@@ -845,6 +851,7 @@ function toggleStatus(id) {
 }
 
 function deleteChannel(id) {
+  if (!requirePermission('channels')) return;
   const c = channels.find(x => x.id === id);
   if (!c) return;
 
@@ -1026,6 +1033,7 @@ function copyPlayerUrl() {
 }
 
 async function syncWithTvApp() {
+  if (!requirePermission('sync')) return;
   showToast('Syncing with Sazib TV...', 'info');
 
   if (isServerMode) {
@@ -1116,6 +1124,7 @@ function handleImportFile(event) {
 }
 
 async function resetToDefaults() {
+  if (!requirePermission('sync')) return;
   if (!confirm('Reset all channels to original Sazib TV defaults (153 channels)?')) return;
 
   if (isServerMode) {
@@ -1340,6 +1349,7 @@ async function githubUpdateFile(token, repoPath, jsonObj, commitMessage) {
 }
 
 async function publishLiveToSazibTv() {
+  if (!requirePermission('adminControl')) return;
   await saveAdminSettings(false);
   const statusEl = $('publish-live-status');
   const token = ($('ctrl-gh-token') ? $('ctrl-gh-token').value.trim() : '') || localStorage.getItem('sazibtv_gh_publish_token') || '';
@@ -1373,6 +1383,7 @@ async function publishLiveToSazibTv() {
 }
 
 async function saveAdminSettings(showSuccessToast = false) {
+  if (!requirePermission('adminControl')) return;
   adminSettings = {
     maintenanceMode: $('ctrl-maintenance') ? $('ctrl-maintenance').checked : false,
     masterStreaming: $('ctrl-streaming') ? $('ctrl-streaming').checked : true,
@@ -1404,12 +1415,119 @@ async function saveAdminSettings(showSuccessToast = false) {
 }
 
 function bulkSetChannelsStatus(active) {
+  if (!requirePermission('channels')) return;
   const label = active ? 'enable' : 'disable';
   if (!confirm(`Are you sure you want to ${label} ALL ${channels.length} channels?`)) return;
   channels.forEach(c => { c.active = active; });
   persistChannels(true);
   logAdminAction('BULK_CHANNELS', `${active ? 'Enabled' : 'Disabled'} all ${channels.length} channels`);
   showToast(`All ${channels.length} channels ${active ? 'enabled' : 'disabled'}!`, 'success');
+}
+
+// ==========================================
+// ROLE-BASED ACCESS CONTROL (RBAC) ENGINE
+// ==========================================
+const ROLE_DEFAULT_PERMS = {
+  'Super Admin': ['dashboard', 'channels', 'customers', 'sync', 'adminControl'],
+  'Channel Manager': ['dashboard', 'channels'],
+  'Customer Support': ['dashboard', 'customers'],
+  'Custom Role': ['dashboard']
+};
+
+const PERM_LABELS = {
+  dashboard: '📊 Dashboard',
+  channels: '📺 Channels',
+  customers: '👥 Customers',
+  sync: '⚡ Sync & Backup',
+  adminControl: '🛡️ Admin Control'
+};
+
+function getAdminPermissions(user) {
+  if (!user) return [];
+  if (user.isPrimary || user.role === 'Super Admin') {
+    return ['dashboard', 'channels', 'customers', 'sync', 'adminControl'];
+  }
+  if (Array.isArray(user.permissions) && user.permissions.length > 0) {
+    return user.permissions;
+  }
+  return ROLE_DEFAULT_PERMS[user.role] || ['dashboard'];
+}
+
+function hasPermission(perm) {
+  if (!currentAdmin) return false;
+  return getAdminPermissions(currentAdmin).includes(perm);
+}
+
+function requirePermission(perm) {
+  if (!hasPermission(perm)) {
+    showToast(`⛔ Access Denied: You do not have "${PERM_LABELS[perm] || perm}" permission.`, 'error');
+    return false;
+  }
+  return true;
+}
+
+function applyRolePermissions() {
+  if (!currentAdmin) return;
+  const perms = getAdminPermissions(currentAdmin);
+  const can = p => perms.includes(p);
+
+  // 1. Strictly show/hide Main Page Sections (Users cannot even SEE sections they lack permission for)
+  const sectionMap = {
+    'dashboard': can('dashboard'),
+    'channels': can('channels'),
+    'categories': can('channels'),
+    'customers-section': can('customers'),
+    'admin-control': can('adminControl'),
+    'sync-section': can('sync'),
+    'settings': can('sync')
+  };
+  Object.entries(sectionMap).forEach(([id, visible]) => {
+    const el = $(id);
+    if (el) el.style.display = visible ? '' : 'none';
+  });
+
+  // 2. Strictly show/hide Sidebar Navigation Links
+  const navMap = {
+    '#dashboard': can('dashboard'),
+    '#channels': can('channels'),
+    '#categories': can('channels'),
+    '#customers-section': can('customers'),
+    '#admin-control': can('adminControl'),
+    '#sync-section': can('sync'),
+    '#settings': can('sync')
+  };
+  let firstVisibleLink = null;
+  document.querySelectorAll('#sidebar-nav .nav-link').forEach(link => {
+    const href = link.getAttribute('href');
+    const visible = navMap[href] !== false;
+    link.style.display = visible ? '' : 'none';
+    link.classList.remove('active');
+    if (visible && !firstVisibleLink) firstVisibleLink = link;
+  });
+  if (firstVisibleLink) firstVisibleLink.classList.add('active');
+
+  // 3. Strictly show/hide Header Action Buttons
+  const portalBtn = document.querySelector('.btn-customer-portal');
+  if (portalBtn) portalBtn.style.display = can('customers') ? '' : 'none';
+  const syncBtn = document.querySelector('.btn-sync');
+  if (syncBtn) syncBtn.style.display = can('sync') ? '' : 'none';
+
+  // 4. Inside Dashboard Stats: hide Channel stats if no channels perm, hide Customer stats if no customers perm
+  const statCards = document.querySelectorAll('#dashboard .stat-card');
+  if (statCards.length >= 4) {
+    statCards[0].style.display = can('channels') ? '' : 'none';
+    statCards[1].style.display = can('channels') ? '' : 'none';
+    statCards[2].style.display = can('customers') ? '' : 'none';
+    statCards[3].style.display = can('customers') ? '' : 'none';
+  }
+}
+
+function applyRolePresetCheckboxes(role) {
+  const perms = ROLE_DEFAULT_PERMS[role] || ['dashboard'];
+  ['dashboard', 'channels', 'customers', 'sync', 'adminControl'].forEach(p => {
+    const cb = $(`perm-${p}`);
+    if (cb) cb.checked = perms.includes(p);
+  });
 }
 
 function renderAdminUsers() {
@@ -1419,11 +1537,14 @@ function renderAdminUsers() {
     const roleClass = u.role === 'Super Admin' ? 'role-super' : u.role === 'Channel Manager' ? 'role-manager' : 'role-support';
     const isActive = u.status !== 'suspended';
     const isSelf = currentAdmin && currentAdmin.id === u.id;
+    const perms = getAdminPermissions(u);
+    const permBadges = perms.map(p => `<span class="log-action-badge" style="margin:2px;">${PERM_LABELS[p] || p}</span>`).join(' ');
     return `
       <tr>
         <td><strong>${esc(u.name)}</strong> ${isSelf ? '<small style="color:#2563eb;">(You)</small>' : ''}</td>
         <td><span class="cust-code-badge">${esc(u.username)}</span></td>
         <td><span class="role-badge ${roleClass}">${esc(u.role)}</span></td>
+        <td><div style="display:flex; flex-wrap:wrap; gap:3px;">${permBadges}</div></td>
         <td>
           <span class="status ${isActive ? '' : 'off'}" ${u.isPrimary ? '' : `onclick="toggleAdminUserStatus('${u.id}')"`}>
             ${isActive ? '🟢 Active' : '⚪ Suspended'}
@@ -1433,7 +1554,8 @@ function renderAdminUsers() {
           <div class="actions">
             ${u.isPrimary
               ? '<span style="font-size:12px; color:#64748b;">Primary Protected</span>'
-              : `<button onclick="toggleAdminUserStatus('${u.id}')">${isActive ? '🔒 Suspend' : '🔓 Activate'}</button>
+              : `<button onclick="editAdminUser('${u.id}')" title="Edit Role & Permissions">✏️ Edit</button>
+                 <button onclick="toggleAdminUserStatus('${u.id}')">${isActive ? '🔒' : '🔓'}</button>
                  <button class="btn-del" onclick="deleteAdminUser('${u.id}')">🗑️</button>`
             }
           </div>
@@ -1443,10 +1565,36 @@ function renderAdminUsers() {
   }).join('');
 }
 
-function openAddAdminModal() {
+function openAddAdminModal(userToEdit = null) {
+  if (!requirePermission('adminControl')) return;
   const form = $('addAdminForm');
   if (form) form.reset();
+  if ($('edit-admin-id')) $('edit-admin-id').value = userToEdit ? userToEdit.id : '';
+  if ($('addAdminModalTitle')) $('addAdminModalTitle').textContent = userToEdit ? 'Edit Staff Admin & Permissions' : 'Add Staff Admin';
+  if ($('addAdminSubmitBtn')) $('addAdminSubmitBtn').textContent = userToEdit ? 'Save Changes' : 'Create Admin Account';
+
+  if (userToEdit) {
+    $('new-admin-name').value = userToEdit.name || '';
+    $('new-admin-username').value = userToEdit.username || '';
+    $('new-admin-password').value = userToEdit.password || '';
+    $('new-admin-role').value = userToEdit.role || 'Custom Role';
+    const perms = getAdminPermissions(userToEdit);
+    ['dashboard', 'channels', 'customers', 'sync', 'adminControl'].forEach(p => {
+      const cb = $(`perm-${p}`);
+      if (cb) cb.checked = perms.includes(p);
+    });
+  } else {
+    $('new-admin-role').value = 'Channel Manager';
+    applyRolePresetCheckboxes('Channel Manager');
+  }
+
   if ($('addAdminModal')) $('addAdminModal').classList.add('show');
+}
+
+function editAdminUser(id) {
+  if (!requirePermission('adminControl')) return;
+  const u = adminUsers.find(x => x.id === id);
+  if (u && !u.isPrimary) openAddAdminModal(u);
 }
 
 function closeAddAdminModal() {
@@ -1454,6 +1602,7 @@ function closeAddAdminModal() {
 }
 
 function toggleAdminUserStatus(id) {
+  if (!requirePermission('adminControl')) return;
   const u = adminUsers.find(x => x.id === id);
   if (!u || u.isPrimary) return;
   u.status = u.status === 'suspended' ? 'active' : 'suspended';
@@ -1463,6 +1612,7 @@ function toggleAdminUserStatus(id) {
 }
 
 function deleteAdminUser(id) {
+  if (!requirePermission('adminControl')) return;
   const u = adminUsers.find(x => x.id === id);
   if (!u || u.isPrimary) return;
   if (!confirm(`Delete admin account "${u.name}" (${u.username})?`)) return;
@@ -1522,6 +1672,7 @@ function initAdminControl() {
         currentAdmin = valid;
         hideAdminGate();
         updateSidebarAdminProfile();
+        applyRolePermissions();
       } else {
         showAdminGate();
       }
@@ -1562,6 +1713,7 @@ function initAdminControl() {
 
       hideAdminGate();
       updateSidebarAdminProfile();
+      applyRolePermissions();
       logAdminAction('LOGIN', `Signed in as ${matched.username} (${matched.role})`);
       showToast(`Welcome back, ${matched.name}!`, 'success');
     };
@@ -1598,34 +1750,61 @@ function initAdminControl() {
     };
   }
 
-  // Bind Add Sub-Admin Form
+  // Bind Add / Edit Sub-Admin Form with Granular Permissions
   const addAdminForm = $('addAdminForm');
   if (addAdminForm) {
     addAdminForm.onsubmit = e => {
       e.preventDefault();
+      if (!requirePermission('adminControl')) return;
+
+      const editId = $('edit-admin-id') ? $('edit-admin-id').value.trim() : '';
       const name = $('new-admin-name').value.trim();
       const username = $('new-admin-username').value.trim().toLowerCase();
       const password = $('new-admin-password').value;
       const role = $('new-admin-role').value;
 
-      if (adminUsers.some(u => u.username.toLowerCase() === username)) {
+      const permissions = ['dashboard', 'channels', 'customers', 'sync', 'adminControl']
+        .filter(p => $(`perm-${p}`) && $(`perm-${p}`).checked);
+      if (permissions.length === 0) {
+        showToast('Please select at least 1 permission!', 'error');
+        return;
+      }
+
+      if (adminUsers.some(u => u.username.toLowerCase() === username && u.id !== editId)) {
         showToast('Username already exists!', 'error');
         return;
       }
 
-      adminUsers.push({
-        id: `adm-${Date.now()}`,
-        name,
-        username,
-        password,
-        role,
-        status: 'active',
-        isPrimary: false
-      });
-      saveAdminUsers();
-      closeAddAdminModal();
-      logAdminAction('ADMIN_CREATED', `Created ${role} account "${username}"`);
-      showToast(`Added ${role}: ${name}`, 'success');
+      if (editId) {
+        const idx = adminUsers.findIndex(u => u.id === editId);
+        if (idx !== -1) {
+          adminUsers[idx] = { ...adminUsers[idx], name, username, password, role, permissions };
+          saveAdminUsers();
+          if (currentAdmin && currentAdmin.id === editId) {
+            currentAdmin = adminUsers[idx];
+            updateSidebarAdminProfile();
+            applyRolePermissions();
+          }
+          closeAddAdminModal();
+          logAdminAction('ADMIN_UPDATED', `Updated "${username}" (${role}) perms: ${permissions.join(', ')}`);
+          showToast(`Updated permissions for ${name}!`, 'success');
+        }
+      } else {
+        adminUsers.push({
+          id: `adm-${Date.now()}`,
+          name,
+          username,
+          password,
+          role,
+          permissions,
+          status: 'active',
+          isPrimary: false
+        });
+        saveAdminUsers();
+        closeAddAdminModal();
+        logAdminAction('ADMIN_CREATED', `Created ${role} "${username}" perms: ${permissions.join(', ')}`);
+        showToast(`Added ${role}: ${name}`, 'success');
+      }
     };
   }
 

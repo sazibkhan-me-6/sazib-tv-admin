@@ -505,6 +505,7 @@
                 <th>Admin Name</th>
                 <th>Username</th>
                 <th>Role</th>
+                <th>Allowed Permissions</th>
                 <th>Status</th>
                 <th style="text-align: right;">Actions</th>
               </tr>
@@ -858,38 +859,54 @@
     </div>
   </div>
 
-  <!-- Add Sub-Admin Modal -->
+  <!-- Add / Edit Sub-Admin Modal -->
   <div class="modal" id="addAdminModal">
-    <div class="dialog" style="width:min(460px, 100%);">
+    <div class="dialog" style="width:min(490px, 100%);">
       <div class="panelhead modal-header">
-        <h2>Add Staff Admin</h2>
+        <h2 id="addAdminModalTitle">Add Staff Admin</h2>
         <button class="iconbtn" onclick="closeAddAdminModal()">&times;</button>
       </div>
 
       <form id="addAdminForm">
+        <input type="hidden" id="edit-admin-id">
         <label>
           Full Name *
           <input id="new-admin-name" required placeholder="e.g. Hasan Mahmud">
         </label>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <label>
+            Username *
+            <input id="new-admin-username" required placeholder="e.g. manager1">
+          </label>
+          <label>
+            Password *
+            <input id="new-admin-password" type="password" required minlength="4" placeholder="Minimum 4 characters">
+          </label>
+        </div>
         <label>
-          Username *
-          <input id="new-admin-username" required placeholder="e.g. manager1">
-        </label>
-        <label>
-          Password *
-          <input id="new-admin-password" type="password" required minlength="4" placeholder="Minimum 4 characters">
-        </label>
-        <label>
-          Role *
-          <select id="new-admin-role" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:var(--radius-md); margin-top:6px;">
+          Role Preset *
+          <select id="new-admin-role" onchange="applyRolePresetCheckboxes(this.value)" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:var(--radius-md); margin-top:6px;">
             <option value="Super Admin">Super Admin (Full Control)</option>
-            <option value="Channel Manager">Channel Manager (Channels & Streams)</option>
-            <option value="Customer Support">Customer Support (Customers & Renewals)</option>
+            <option value="Channel Manager">Channel Manager (Channels & Categories Only)</option>
+            <option value="Customer Support">Customer Support (Customers & Users Only)</option>
+            <option value="Custom Role">Custom Role (Select Permissions Below)</option>
           </select>
         </label>
+
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px 14px;">
+          <strong style="display:block; font-size:12px; color:#334155; margin-bottom:8px;">🔐 Allowed Permissions (যা সিলেক্ট করবেন শুধু সেটুকুই দেখতে ও কন্ট্রোল করতে পারবে):</strong>
+          <div style="display:grid; gap:8px; font-size:13px;">
+            <label class="check" style="font-weight:500;"><input type="checkbox" id="perm-dashboard" checked> <span>📊 Dashboard & Overview</span></label>
+            <label class="check" style="font-weight:500;"><input type="checkbox" id="perm-channels"> <span>📺 Channels & Categories (Add/Edit/Delete/Test)</span></label>
+            <label class="check" style="font-weight:500;"><input type="checkbox" id="perm-customers"> <span>👥 Customers & Users (Portal + Google Sheet)</span></label>
+            <label class="check" style="font-weight:500;"><input type="checkbox" id="perm-sync"> <span>⚡ Sync, Backup & Integration</span></label>
+            <label class="check" style="font-weight:500;"><input type="checkbox" id="perm-adminControl"> <span>🛡️ Admin Control, Master Switches, Staff & Audit Logs</span></label>
+          </div>
+        </div>
+
         <div class="formactions">
           <button type="button" class="secondary" onclick="closeAddAdminModal()">Cancel</button>
-          <button class="primary" type="submit">Create Admin Account</button>
+          <button class="primary" type="submit" id="addAdminSubmitBtn">Create Admin Account</button>
         </div>
       </form>
     </div>
