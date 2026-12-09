@@ -1,4 +1,4 @@
-// Auto-synced Sazib TV Channel Database (318 channels)
+// Auto-synced Sazib TV Channel Database (324 channels)
 window.DEFAULT_CHANNELS = [
   {
     "id": "doc-natgeo-tv",
@@ -29,6 +29,38 @@ window.DEFAULT_CHANNELS = [
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/independent-tv.png",
     "webUrl": "https://www.youtube.com/@IndependentTelevision/live",
     "active": true
+  },
+  {
+    "id": "bd-ncare-iontv",
+    "name": "iON TV",
+    "url": "https://app.ncare.live/live-orgin/iontvuk.stream/playlist.m3u8",
+    "group": "Bangladesh",
+    "logo": "",
+    "webUrl": ""
+  },
+  {
+    "id": "bd-ncare-biswabangla24",
+    "name": "Biswa Bangla 24",
+    "url": "https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/biswabanglatv.stream/playlist.m3u8",
+    "group": "Bangladesh",
+    "logo": "",
+    "webUrl": ""
+  },
+  {
+    "id": "bd-ncare-deentv",
+    "name": "Deen TV Bangla",
+    "url": "https://app.ncare.live/live-orgin/deentv.stream/playlist.m3u8",
+    "group": "Bangladesh",
+    "logo": "",
+    "webUrl": ""
+  },
+  {
+    "id": "bd-ncare-tvoneuk",
+    "name": "TV One UK",
+    "url": "https://app.ncare.live/live-orgin/tvoneuksni.stream/playlist.m3u8",
+    "group": "Bangladesh",
+    "logo": "",
+    "webUrl": ""
   },
   {
     "id": "bd-live-kalbela-news",
@@ -175,7 +207,7 @@ window.DEFAULT_CHANNELS = [
   {
     "id": "bd-10-ntv",
     "name": "NTV",
-    "url": "https://tvsen5.aynaott.com/JHPxHAWonztVucyc4GzF/index.m3u8?e=1784102559&u=ee5437a7-c16b-4700-b317-a41b77d5cba9&token=d26add1c49d848c9199b708427134979",
+    "url": "https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/ntvuk00332211.stream/live-orgin/ntvuk00332211.stream/playlist.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/ntv.png",
@@ -205,7 +237,7 @@ window.DEFAULT_CHANNELS = [
   {
     "id": "bd-13-maasrangatv",
     "name": "Maasranga TV",
-    "url": "https://mtv.sunplex.live/MAASRANGA/index.m3u8",
+    "url": "https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/maasrangatv.stream/live-orgin/maasrangatv.stream/playlist.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/maasranga-tv.png",
@@ -605,7 +637,7 @@ window.DEFAULT_CHANNELS = [
   {
     "id": "bd-58-ntveurope",
     "name": "NTV Europe",
-    "url": "https://tvsen5.aynaott.com/JHPxHAWonztVucyc4GzF/index.m3u8?e=1784102559&u=ee5437a7-c16b-4700-b317-a41b77d5cba9&token=d26add1c49d848c9199b708427134979",
+    "url": "https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/ntvuk00332211.stream/playlist.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/ntv-europe.png",
@@ -685,7 +717,7 @@ window.DEFAULT_CHANNELS = [
   {
     "id": "bd-67-vision24",
     "name": "Vision 24",
-    "url": "https://app24.jagobd.com.bd/c3VydmVyX8RpbEU9Mi8xNy8yMFDEEHGcfRgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcEdsEfeDeKiNkVN3PTOmdFseWRtaW51aiPhnPTI2/vision24.stream/tracks-v1a1/mono.m3u8",
+    "url": "https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/vision24.stream/live-orgin/vision24.stream/playlist.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/vision.png",
@@ -715,7 +747,7 @@ window.DEFAULT_CHANNELS = [
   {
     "id": "bd-70-azantv",
     "name": "Azan TV",
-    "url": "https://app24.jagobd.com.bd/c3VydmVyX8RpbEU9Mi8xNy8yMFDEEHGcfRgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcEdsEfeDeKiNkVN3PTOmdFseWRtaW51aiPhnPTI2/azantv.stream/tracks-v1a1/mono.m3u8",
+    "url": "https://dbcanada.sonarbanglatv.com/azantv/atv/index.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/azan-tv-15e8ac79.png",
@@ -1665,7 +1697,7 @@ window.DEFAULT_CHANNELS = [
   {
     "id": "bangladesh-PeaceTVBanglaaeSD",
     "name": "Peace TV Bangla",
-    "url": "https://dzkyvlfyge.erbvr.com/PeaceTvBangla/index.m3u8",
+    "url": "https://dzkyvlfyge.erbvr.com/PeaceTvBangla/tracks-v2a1/mono.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://i.imgur.com/1ztVXUi.png",
@@ -3158,6 +3190,22 @@ window.DEFAULT_CHANNELS = [
     "url": "https://da86m1sqpm3o0.cloudfront.net/28072023/smil:starjalsha.smil/chunklist_b1928000.m3u8",
     "group": "Indian TV",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/star-jalsha.png",
+    "webUrl": ""
+  },
+  {
+    "id": "news-ncare-cgtn",
+    "name": "CGTN Live",
+    "url": "https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/cgtn.stream/playlist.m3u8",
+    "group": "News",
+    "logo": "",
+    "webUrl": ""
+  },
+  {
+    "id": "doc-ncare-discoverpk",
+    "name": "Discover Pakistan TV",
+    "url": "https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/discoverpakistan.stream/playlist.m3u8",
+    "group": "Documentary",
+    "logo": "",
     "webUrl": ""
   }
 ];
