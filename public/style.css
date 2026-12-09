@@ -1603,3 +1603,9 @@ td.url {
   background: #f1f5f9;
   color: #334155;
 }
+
+.role-agent {
+  background: #f5f3ff;
+  color: #7c3aed;
+  border: 1px solid #ddd6fe;
+}

@@ -1429,6 +1429,7 @@ function bulkSetChannelsStatus(active) {
 // ==========================================
 const ROLE_DEFAULT_PERMS = {
   'Super Admin': ['dashboard', 'channels', 'customers', 'sync', 'adminControl'],
+  'Agent Manager': ['dashboard', 'customers'],
   'Channel Manager': ['dashboard', 'channels'],
   'Customer Support': ['dashboard', 'customers'],
   'Custom Role': ['dashboard']
@@ -1534,7 +1535,7 @@ function renderAdminUsers() {
   const tbody = $('admin-users-rows');
   if (!tbody) return;
   tbody.innerHTML = adminUsers.map(u => {
-    const roleClass = u.role === 'Super Admin' ? 'role-super' : u.role === 'Channel Manager' ? 'role-manager' : 'role-support';
+    const roleClass = u.role === 'Super Admin' ? 'role-super' : u.role === 'Agent Manager' ? 'role-agent' : u.role === 'Channel Manager' ? 'role-manager' : 'role-support';
     const isActive = u.status !== 'suspended';
     const isSelf = currentAdmin && currentAdmin.id === u.id;
     const perms = getAdminPermissions(u);
