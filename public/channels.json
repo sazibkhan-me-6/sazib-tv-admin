@@ -12,7 +12,7 @@
   {
     "id": "sports-tsports-hd",
     "name": "T Sports HD",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UC2t9imwIR7xlDfma3CmRKJQ&autoplay=1&rel=0",
+    "url": "https://live.tsports.com/mobile_hls/tsports_live_1/playlist.m3u8",
     "category": "Sports",
     "group": "Sports",
     "logo": "https://image.tsports.com/images/mobile_thumbnail/1759314297-Promo-thum-1280.jpg",
@@ -22,7 +22,7 @@
   {
     "id": "bd-independent-tv",
     "name": "Independent TV",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCATUkaOHwO9EP_W87zCiPbA&autoplay=1&rel=0",
+    "url": "https://drk6xq0vhn.gpcdn.net/hls/independent_tv.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/independent-tv.png",
@@ -30,68 +30,44 @@
     "active": true
   },
   {
-    "id": "bd-live-kalbela-news",
-    "name": "Kalbela News",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCw9GrOYXQXp4PdtZB8k2bEQ&autoplay=1&rel=0",
+    "id": "bd-m3u8-musicbangla",
+    "name": "Music Bangla",
+    "url": "https://app24.jagobd.com.bd/c3VydmVyX8RpbEU9Mi8xNy8yMFDEEHGcfRgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcEdsEfeDeKiNkVN3PTOmdFseWRtaW51aiPhnPTI2/musicbangla2025.stream/tracks-v1a1/mono.m3u8",
     "group": "Bangladesh",
     "logo": "",
-    "webUrl": "https://www.youtube.com/@KalbelaOnline/live"
+    "webUrl": ""
   },
   {
-    "id": "bd-live-prothom-alo-live",
-    "name": "Prothom Alo Live",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCeG7m5-AJ4I0H4EIleIty4Q&autoplay=1&rel=0",
+    "id": "bd-m3u8-aynatv",
+    "name": "Ayna TV",
+    "url": "https://app24.jagobd.com.bd/c3VydmVyX8RpbEU9Mi8xNy8yMFDEEHGcfRgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcEdsEfeDeKiNkVN3PTOmdFseWRtaW51aiPhnPTI2/ayna.stream/tracks-v1a1/mono.m3u8",
     "group": "Bangladesh",
     "logo": "",
-    "webUrl": "https://www.youtube.com/@ProthomAlo/live"
+    "webUrl": ""
   },
   {
-    "id": "bd-live-dhaka-post-live",
-    "name": "Dhaka Post Live",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCI_ANQpJ3dxPimvPszWg60w&autoplay=1&rel=0",
+    "id": "bd-m3u8-metv",
+    "name": "ME TV",
+    "url": "https://iptvbd.live/metv1080/1080.m3u8",
     "group": "Bangladesh",
     "logo": "",
-    "webUrl": "https://www.youtube.com/@dhakapost/live"
+    "webUrl": ""
   },
   {
-    "id": "bd-live-banglanews24-live",
-    "name": "Banglanews24 Live",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCc0WbJoyOiuNqEyA8QoI9sg&autoplay=1&rel=0",
+    "id": "bd-m3u8-iontv",
+    "name": "iON TV UK",
+    "url": "https://app.ncare.live/live-orgin/iontvuk.stream/playlist.m3u8",
     "group": "Bangladesh",
     "logo": "",
-    "webUrl": "https://www.youtube.com/@banglanews24/live"
+    "webUrl": ""
   },
   {
-    "id": "bd-live-atn-islamic-tv",
-    "name": "ATN Islamic TV",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCosM0gTdBncwNRDw7b60nmg&autoplay=1&rel=0",
+    "id": "bd-m3u8-deshebideshe",
+    "name": "Deshe Bideshe",
+    "url": "https://app24.jagobd.com.bd/c3VydmVyX8RpbEU9Mi8xNy8yMFDEEHGcfRgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcEdsEfeDeKiNkVN3PTOmdFseWRtaW51aiPhnPTI2/deshebideshe.stream/tracks-v1a1/mono.m3u8",
     "group": "Bangladesh",
     "logo": "",
-    "webUrl": "https://www.youtube.com/@ATNIslamicTV/live"
-  },
-  {
-    "id": "bd-live-btv-world",
-    "name": "BTV World",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCJ9AoOeOA9PJGABEibs_HvA&autoplay=1&rel=0",
-    "group": "Bangladesh",
-    "logo": "",
-    "webUrl": "https://www.youtube.com/@BTVWorld/live"
-  },
-  {
-    "id": "bd-live-sangsad-tv",
-    "name": "Sangsad TV",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCCbSrzWRPScGiOaiJnIbtPQ&autoplay=1&rel=0",
-    "group": "Bangladesh",
-    "logo": "",
-    "webUrl": "https://www.youtube.com/@BangladeshTelevision/live"
-  },
-  {
-    "id": "bd-new-btvnews",
-    "name": "BTV News",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCCbSrzWRPScGiOaiJnIbtPQ&autoplay=1&rel=0",
-    "group": "Bangladesh",
-    "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/btv-national-2db28e10.png",
-    "webUrl": "https://www.youtube.com/@BangladeshTelevision/live"
+    "webUrl": ""
   },
   {
     "id": "bd-new-btltv",
@@ -104,7 +80,7 @@
   {
     "id": "bd-0-somoytv",
     "name": "Somoy TV",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCxHoBXkY88Tb8z1Ssj6CWsQ&autoplay=1&rel=0",
+    "url": "https://tvsen5.aynaott.com/somoytv/tracks-v1a1/mono.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/somoy-tv.png",
@@ -114,7 +90,7 @@
   {
     "id": "bd-1-jamunatv",
     "name": "Jamuna TV",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCN6sm8iHiPd0cnoUardDAnw&autoplay=1&rel=0",
+    "url": "https://drk6xq0vhn.gpcdn.net/hls/jamuna_tv.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/jamuna-tv.png",
@@ -124,7 +100,7 @@
   {
     "id": "bd-2-channel24",
     "name": "Channel 24",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCHLqIOMPk20w-6cFgkA90jw&autoplay=1&rel=0",
+    "url": "https://drk6xq0vhn.gpcdn.net/hls/channel_24.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/channel-24.png",
@@ -134,7 +110,7 @@
   {
     "id": "bd-4-dbcnews",
     "name": "DBC News",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCUvXoiDEKI8VZJrr58g4VAw&autoplay=1&rel=0",
+    "url": "https://iptv-proxy.ahmed-bd-org.workers.dev/dbc-news/index.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/dbc-news.png",
@@ -144,7 +120,7 @@
   {
     "id": "bd-5-ekattortv",
     "name": "Ekattor TV",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCtqvtAVmad5zywaziN6CbfA&autoplay=1&rel=0",
+    "url": "https://nkafmbewiff.gpcdn.net/tile_1/master.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/ekattor-tv.png",
@@ -164,7 +140,7 @@
   {
     "id": "bd-9-channeli",
     "name": "Channel I",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UC8NcXMG3A3f2aFQyGTpSNww&autoplay=1&rel=0",
+    "url": "https://nkafmbewiff.gpcdn.net/tile_5/master.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/channel-i.png",
@@ -184,7 +160,7 @@
   {
     "id": "bd-11-rtv",
     "name": "RTV",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UC2P5Fd5g41Gtdqf0Uzh8Qaw&autoplay=1&rel=0",
+    "url": "https://tvsen5.aynaott.com/ba47dHpDk3Se/index.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/rtv.png",
@@ -234,7 +210,7 @@
   {
     "id": "bd-16-banglavision",
     "name": "Bangla Vision",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCA4y9g_GRdNrZLH_u5LLSdw&autoplay=1&rel=0",
+    "url": "https://tvsen5.aynaott.com/banglavision/index.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/banglavision.png",
@@ -254,7 +230,7 @@
   {
     "id": "bd-18-atnnews",
     "name": "ATN News",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCKlhfq1ILoAFav7iw5iCnfA&autoplay=1&rel=0",
+    "url": "https://iptv-proxy.ahmed-bd-org.workers.dev/atn-news/index.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/atn-news-e0442addb4.png",
@@ -304,7 +280,7 @@
   {
     "id": "bd-23-ekhontv",
     "name": "Ekhon TV",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCWVqdPTigfQ-cSNwG7O9MeA&autoplay=1&rel=0",
+    "url": "https://tvsen6.aynaott.com/fbgZV3X17hwWcyfZ4pdb/index.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/ekhon-tv.png",
@@ -314,7 +290,7 @@
   {
     "id": "bd-24-globaltv",
     "name": "Global TV",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCTF_R132jhpGv0cbuTjpFOA&autoplay=1&rel=0",
+    "url": "https://drk6xq0vhn.gpcdn.net/hls/global_tv_hd.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/global-tv-1080p-5ffc043912.png",
@@ -324,7 +300,7 @@
   {
     "id": "bd-25-asiantv",
     "name": "Asian TV",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UC_NtNkiNVhK7Rxqny5rjCQw&autoplay=1&rel=0",
+    "url": "https://drk6xq0vhn.gpcdn.net/hls/asian_tv.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/asian-tv.png",
@@ -344,7 +320,7 @@
   {
     "id": "bd-27-bijoytv",
     "name": "Bijoy TV",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCzAhx09RalPUWWwyEGtJjHA&autoplay=1&rel=0",
+    "url": "https://drk6xq0vhn.gpcdn.net/hls/bijoy_tv.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/bijoy-tv.png",
@@ -354,7 +330,7 @@
   {
     "id": "bd-28-mohonatv",
     "name": "Mohona TV",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCAogMRP470ihb_FDPKskS9Q&autoplay=1&rel=0",
+    "url": "https://drk6xq0vhn.gpcdn.net/hls/mohona_tv.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/mohona-tv-a1da8879e5.png",
@@ -374,7 +350,7 @@
   {
     "id": "bd-30-nexustv",
     "name": "Nexus TV",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCnZ8Y7QGXkcPhVqgW7bmuvw&autoplay=1&rel=0",
+    "url": "https://drk6xq0vhn.gpcdn.net/hls/nexus_tv.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/nexus-tv.png",
@@ -404,7 +380,7 @@
   {
     "id": "bd-34-satv",
     "name": "SA TV",
-    "url": "https://j6nfugukcl.gpcdn.net/tile_5/master.m3u8",
+    "url": "https://nkafmbewiff.gpcdn.net/tile_3/master.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/sa-tv.png",
@@ -414,7 +390,7 @@
   {
     "id": "bd-35-banglatv",
     "name": "Bangla TV",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCitXc8GQSxgw7sDoFbZqygA&autoplay=1&rel=0",
+    "url": "https://drk6xq0vhn.gpcdn.net/hls/bangla_tv_hd.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/bangla-tv-9e5f3366c8.png",
@@ -434,7 +410,7 @@
   {
     "id": "bd-38-btvchattogram",
     "name": "BTV Chattogram",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCCbSrzWRPScGiOaiJnIbtPQ&autoplay=1&rel=0",
+    "url": "https://tvsen6.aynaott.com/TjGR1GcxKetHNVcMVxbq/index.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/btv-chattogram.png",
@@ -514,7 +490,7 @@
   {
     "id": "bd-48-jatv",
     "name": "JA TV",
-    "url": "https://app24.jagobd.com.bd/c3VydmVyX8RpbEU9Mi8xNy8yMFDEEHGcfRgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcEdsEfeDeKiNkVN3PTOmdFseWRtaW51aiPhnPTI2/jtvbd12.stream/tracks-v1a1/mono.m3u8",
+    "url": "https://dish.porosh.com.bd/hls/jtvnews.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/ja-tv.png",
@@ -564,7 +540,7 @@
   {
     "id": "bd-54-moviebangla",
     "name": "Movie Bangla",
-    "url": "http://alvetv.com/moviebanglatv/8080/index.m3u8",
+    "url": "https://drk6xq0vhn.gpcdn.net/hls/movie_bangla.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/movie-bangla.png",
@@ -584,7 +560,7 @@
   {
     "id": "bd-56-news24",
     "name": "News 24",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UCHKvg7FqyEqmOkYx0y4KtlA&autoplay=1&rel=0",
+    "url": "https://amg13643-amg13643c1-amgplt0016.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg13643-amg13643c1-amgplt0016/playlist.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/news-24.png",
@@ -604,7 +580,7 @@
   {
     "id": "bd-58-ntveurope",
     "name": "NTV Europe",
-    "url": "https://tvsen5.aynaott.com/JHPxHAWonztVucyc4GzF/index.m3u8?e=1784102559&u=ee5437a7-c16b-4700-b317-a41b77d5cba9&token=d26add1c49d848c9199b708427134979",
+    "url": "https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/ntvuk00332211.stream/live-orgin/ntvuk00332211.stream/chunks.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/ntv-europe.png",
@@ -624,7 +600,7 @@
   {
     "id": "bd-60-rajdhanitv",
     "name": "Rajdhani TV",
-    "url": "https://stream.shariarsuvo.com/hls5/rajdhanicable.m3u8",
+    "url": "https://stream.shariarsuvo.com/hls6/rajdhaniweb.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/rajdhani-tv.png",
@@ -1034,7 +1010,7 @@
   {
     "id": "in-35-amarbangladigit",
     "name": "Amar Bangla Digital",
-    "url": "http://115.187.41.216:8080/hls/amardigital/index.m3u8",
+    "url": "https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/amardigital.stream/playlist.m3u8",
     "category": "Indian TV",
     "group": "Indian TV",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/amar-bangla-digital.png",
@@ -1634,7 +1610,7 @@
   {
     "id": "bangladesh-GreenTVbdSD",
     "name": "Green TV",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UC2lfQojT_7p08sxZLt8nfhw&autoplay=1&rel=0",
+    "url": "https://app.ncare.live/c3VydmVyX8RpbEU9Mi8xNy8yMDE0GIDU6RgzQ6NTAgdEoaeFzbF92YWxIZTO0U0ezN1IzMyfvcGVMZEJCTEFWeVN3PTOmdFsaWRtaW51aiPhnPTI2/greentv.stream/live-orgin/greentv.stream/playlist.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://www.jagobd.com/wp-content/uploads/2022/12/green-tv.jpg",
@@ -1684,7 +1660,7 @@
   {
     "id": "bangladesh-TSportsbdSD",
     "name": "T Sports",
-    "url": "https://www.youtube.com/embed/live_stream?channel=UC2t9imwIR7xlDfma3CmRKJQ&autoplay=1&rel=0",
+    "url": "https://live.tsports.com/mobile_hls/tsports_live_1/playlist.m3u8",
     "category": "Sports",
     "group": "Sports",
     "logo": "https://image.tsports.com/images/mobile_thumbnail/1759314297-Promo-thum-1280.jpg",
