@@ -27,7 +27,23 @@ let searchQuery = '';
 let customerSearchQuery = '';
 let customerPlanFilter = 'all';
 let customerStatusFilter = 'all';
+let customerAgentFilter = 'all';
 let selectedCustomerForRenew = null;
+
+function isAgentManager() {
+  return !!(currentAdmin && currentAdmin.role === 'Agent Manager' && !currentAdmin.isPrimary);
+}
+
+function canManageCustomer(c) {
+  if (!c) return false;
+  if (isAgentManager()) {
+    if (c.agentId !== currentAdmin.id) {
+      showToast('⛔ Access Denied: You can only manage your own customers.', 'error');
+      return false;
+    }
+  }
+  return true;
+}
 
 // Video Player Instance
 let hlsInstance = null;
@@ -277,17 +293,53 @@ async function persistCustomers(silent = false) {
 
 function renderCustomers() {
   const today = new Date().toISOString().split('T')[0];
+  const agentOnly = isAgentManager();
+
+  // Base list: Agent Manager sees ONLY their own customers; Admin sees all
+  const scopedCustomers = agentOnly
+    ? customers.filter(c => c.agentId === currentAdmin.id)
+    : customers;
+
+  // Update Agent Personal Summary Banner
+  const agentBanner = $('agent-self-banner');
+  if (agentBanner) {
+    if (agentOnly) {
+      agentBanner.style.display = 'flex';
+      if ($('agent-self-title')) $('agent-self-title').textContent = `${currentAdmin.name} (${currentAdmin.username}) — My Customer Panel`;
+      const agActive = scopedCustomers.filter(c => c.status === 'active' && (!c.expiresAt || c.expiresAt >= today)).length;
+      const agExpired = scopedCustomers.filter(c => c.status !== 'blocked' && c.expiresAt && c.expiresAt < today).length;
+      const agBlocked = scopedCustomers.filter(c => c.status === 'blocked').length;
+      if ($('agent-self-total')) $('agent-self-total').textContent = scopedCustomers.length;
+      if ($('agent-self-active')) $('agent-self-active').textContent = agActive;
+      if ($('agent-self-expired')) $('agent-self-expired').textContent = agExpired;
+      if ($('agent-self-blocked')) $('agent-self-blocked').textContent = agBlocked;
+    } else {
+      agentBanner.style.display = 'none';
+    }
+  }
+
+  // Hide global Google Sheet box & Agent filter dropdown from Agent Managers
+  const gsheetBox = document.querySelector('.gsheet-box');
+  if (gsheetBox) gsheetBox.style.display = agentOnly ? 'none' : '';
+  if ($('cust-filter-agent')) $('cust-filter-agent').style.display = agentOnly ? 'none' : '';
 
   // 1. Filter
-  filteredCustomers = customers.filter(c => {
+  filteredCustomers = scopedCustomers.filter(c => {
     const q = customerSearchQuery;
     const nameMatch = (c.name || '').toLowerCase().includes(q);
     const phoneMatch = (c.phone || '').toLowerCase().includes(q);
     const emailMatch = (c.email || '').toLowerCase().includes(q);
     const codeMatch = (c.code || '').toLowerCase().includes(q);
-    const matched = nameMatch || phoneMatch || emailMatch || codeMatch;
+    const agentNameMatch = (c.agentName || '').toLowerCase().includes(q);
+    const matched = nameMatch || phoneMatch || emailMatch || codeMatch || agentNameMatch;
 
     const planMatched = customerPlanFilter === 'all' || c.plan === customerPlanFilter;
+
+    let agentMatched = true;
+    if (!agentOnly && customerAgentFilter !== 'all') {
+      if (customerAgentFilter === 'direct') agentMatched = !c.agentId;
+      else agentMatched = c.agentId === customerAgentFilter;
+    }
 
     let statusMatched = true;
     const isExpired = c.expiresAt && c.expiresAt < today;
@@ -295,12 +347,16 @@ function renderCustomers() {
     if (customerStatusFilter === 'expired') statusMatched = isExpired || c.status === 'expired';
     if (customerStatusFilter === 'blocked') statusMatched = c.status === 'blocked';
 
-    return matched && planMatched && statusMatched;
+    return matched && planMatched && agentMatched && statusMatched;
   });
 
-  // 2. Stats
-  $('cust-total').textContent = customers.length;
-  $('cust-active').textContent = customers.filter(c => c.status === 'active' && (!c.expiresAt || c.expiresAt >= today)).length;
+  // 2. Stats (Scoped to Agent when logged in as Agent Manager)
+  $('cust-total').textContent = scopedCustomers.length;
+  $('cust-active').textContent = scopedCustomers.filter(c => c.status === 'active' && (!c.expiresAt || c.expiresAt >= today)).length;
+
+  // Keep Agent Management Table & Dropdowns live-synced
+  if (typeof renderAgentManagement === 'function') renderAgentManagement();
+  if (typeof populateAgentDropdowns === 'function') populateAgentDropdowns();
 
   const rows = $('cust-rows');
   const empty = $('cust-empty');
@@ -353,6 +409,7 @@ function renderCustomers() {
               <small style="color:#64748b; display:block;">${c.email ? esc(c.email) : 'No email'}</small>
               ${c.address ? `<small style="color:#475569; display:block; font-size:11px;">📍 ${esc(c.address)}</small>` : ''}
               ${c.nid ? `<small style="color:#0369a1; display:block; font-size:11px; font-family:monospace;">🪪 NID: ${esc(c.nid)}</small>` : ''}
+              ${c.agentName ? `<span class="role-badge role-agent" style="margin-top:3px; font-size:10px; padding:2px 7px;">🤝 Agent: ${esc(c.agentName)}</span>` : ''}
             </div>
           </div>
         </td>
@@ -415,6 +472,7 @@ function clearCustomerSearch() {
 }
 
 function handleCustomerFilters() {
+  if ($('cust-filter-agent')) customerAgentFilter = $('cust-filter-agent').value;
   customerPlanFilter = $('cust-filter-plan').value;
   customerStatusFilter = $('cust-filter-status').value;
   renderCustomers();
@@ -423,7 +481,10 @@ function handleCustomerFilters() {
 // Customer Modal (Add / Edit)
 function openCustomerModal(c = null) {
   if (!requirePermission('customers')) return;
+  if (c && !canManageCustomer(c)) return;
   $('custForm').reset();
+  if (typeof populateAgentDropdowns === 'function') populateAgentDropdowns();
+
   $('cust-id').value = c?.id || '';
   $('cust-name').value = c?.name || '';
   $('cust-phone').value = c?.phone || '';
@@ -434,6 +495,20 @@ function openCustomerModal(c = null) {
   $('cust-devices').value = c?.deviceLimit || 2;
   $('cust-status').value = c?.status || 'active';
   $('cust-notes').value = c?.notes || '';
+
+  const agentSelect = $('cust-agent');
+  const agentWrap = $('cust-agent-wrap');
+  if (agentSelect) {
+    if (isAgentManager()) {
+      agentSelect.value = currentAdmin.id;
+      agentSelect.disabled = true;
+      if (agentWrap) agentWrap.style.display = 'none';
+    } else {
+      agentSelect.disabled = false;
+      if (agentWrap) agentWrap.style.display = '';
+      agentSelect.value = c?.agentId || (customerAgentFilter !== 'all' && customerAgentFilter !== 'direct' ? customerAgentFilter : '');
+    }
+  }
 
   if (c?.expiresAt) {
     $('cust-expiry').value = c.expiresAt;
@@ -470,7 +545,7 @@ function copyCustomerM3u(url) {
 async function toggleCustomerStatus(id) {
   if (!requirePermission('customers')) return;
   const c = customers.find(x => x.id === id);
-  if (!c) return;
+  if (!c || !canManageCustomer(c)) return;
 
   c.status = c.status === 'active' ? 'blocked' : 'active';
   persistCustomers(true);
@@ -480,7 +555,7 @@ async function toggleCustomerStatus(id) {
 async function deleteCustomer(id) {
   if (!requirePermission('customers')) return;
   const c = customers.find(x => x.id === id);
-  if (!c) return;
+  if (!c || !canManageCustomer(c)) return;
 
   if (confirm(`Are you sure you want to remove customer "${c.name}"?`)) {
     const deleted = loadFromLocalStorage('sazibtv_deleted_customers_v1') || [];
@@ -506,7 +581,7 @@ async function deleteCustomer(id) {
 function openRenewModal(id) {
   if (!requirePermission('customers')) return;
   const c = customers.find(x => x.id === id);
-  if (!c) return;
+  if (!c || !canManageCustomer(c)) return;
   selectedCustomerForRenew = c;
   $('renew-cust-name').textContent = c.name;
   $('renew-current-expiry').textContent = `Current Expiry: ${c.expiresAt || 'N/A'}`;
@@ -552,6 +627,18 @@ $('custForm').onsubmit = e => {
   const status = $('cust-status').value;
   const notes = $('cust-notes').value.trim();
 
+  // Assign Agent (auto-assigned when Agent Manager adds/edits, selectable by Super Admin)
+  let agentId = '';
+  let agentName = '';
+  if (isAgentManager()) {
+    agentId = currentAdmin.id;
+    agentName = currentAdmin.name;
+  } else if ($('cust-agent') && $('cust-agent').value) {
+    agentId = $('cust-agent').value;
+    const matchedAgent = adminUsers.find(u => u.id === agentId);
+    agentName = matchedAgent ? matchedAgent.name : '';
+  }
+
   let allowedCategories = ['all'];
   if (plan === 'Free') allowedCategories = ['Bangladesh'];
   if (plan === 'Sports Special') allowedCategories = ['Sports', 'Bangladesh'];
@@ -565,6 +652,8 @@ $('custForm').onsubmit = e => {
     address,
     nid,
     plan,
+    agentId,
+    agentName,
     allowedCategories,
     status,
     expiresAt,
@@ -1230,6 +1319,8 @@ function loadAdminUsers() {
 function saveAdminUsers() {
   localStorage.setItem(ADMIN_USERS_KEY, JSON.stringify(adminUsers));
   renderAdminUsers();
+  if (typeof renderAgentManagement === 'function') renderAgentManagement();
+  if (typeof populateAgentDropdowns === 'function') populateAgentDropdowns();
 }
 
 function loadAdminSettings() {
@@ -1521,6 +1612,122 @@ function applyRolePermissions() {
     statCards[2].style.display = can('customers') ? '' : 'none';
     statCards[3].style.display = can('customers') ? '' : 'none';
   }
+
+  // Refresh scoped customer view & agent dashboard immediately on role switch
+  if (typeof renderCustomers === 'function') renderCustomers();
+  if (typeof renderAgentManagement === 'function') renderAgentManagement();
+}
+
+// ==========================================
+// AGENT MANAGEMENT SYSTEM (PER-AGENT CUSTOMER TRACKING & CONTROL)
+// ==========================================
+function openAddAgentModal() {
+  if (!requirePermission('adminControl')) return;
+  openAddAdminModal(null);
+  if ($('new-admin-role')) {
+    $('new-admin-role').value = 'Agent Manager';
+    applyRolePresetCheckboxes('Agent Manager');
+  }
+  if ($('addAdminModalTitle')) $('addAdminModalTitle').textContent = 'Add New Agent Manager';
+  if ($('addAdminSubmitBtn')) $('addAdminSubmitBtn').textContent = 'Create Agent Account';
+}
+
+function viewAgentCustomers(agentId) {
+  customerAgentFilter = agentId || 'all';
+  if ($('cust-filter-agent')) $('cust-filter-agent').value = customerAgentFilter;
+  renderCustomers();
+  const sec = $('customers-section');
+  if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+  const ag = adminUsers.find(u => u.id === agentId);
+  showToast(ag ? `Showing customers of Agent: ${ag.name}` : 'Showing all customers', 'info');
+}
+
+function populateAgentDropdowns() {
+  const agents = adminUsers.filter(u => u.role === 'Agent Manager');
+
+  const filterSelect = $('cust-filter-agent');
+  if (filterSelect) {
+    const directCount = customers.filter(c => !c.agentId).length;
+    let html = `<option value="all">All Agents (${customers.length})</option>`;
+    html += `<option value="direct" ${customerAgentFilter === 'direct' ? 'selected' : ''}>Direct / Admin (${directCount})</option>`;
+    agents.forEach(a => {
+      const cnt = customers.filter(c => c.agentId === a.id).length;
+      html += `<option value="${esc(a.id)}" ${customerAgentFilter === a.id ? 'selected' : ''}>🤝 ${esc(a.name)} (${cnt})</option>`;
+    });
+    filterSelect.innerHTML = html;
+  }
+
+  const modalSelect = $('cust-agent');
+  if (modalSelect) {
+    const prev = modalSelect.value;
+    let html = `<option value="">Direct / Super Admin (No Agent)</option>`;
+    agents.forEach(a => {
+      html += `<option value="${esc(a.id)}">🤝 ${esc(a.name)} (@${esc(a.username)})</option>`;
+    });
+    modalSelect.innerHTML = html;
+    if (prev) modalSelect.value = prev;
+  }
+}
+
+function renderAgentManagement() {
+  const tbody = $('agent-mgmt-rows');
+  if (!tbody) return;
+
+  const agents = adminUsers.filter(u => u.role === 'Agent Manager');
+  const today = new Date().toISOString().split('T')[0];
+
+  if (agents.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6" style="text-align:center; padding:24px; color:#64748b;">
+          এখনো কোনো এজেন্ট তৈরি করা হয়নি। নতুন এজেন্ট যোগ করতে উপরের <strong>＋ Add New Agent</strong> বাটনে ক্লিক করুন।
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = agents.map(a => {
+    const agCustomers = customers.filter(c => c.agentId === a.id);
+    const total = agCustomers.length;
+    const active = agCustomers.filter(c => c.status === 'active' && (!c.expiresAt || c.expiresAt >= today)).length;
+    const expired = agCustomers.filter(c => c.status !== 'blocked' && c.expiresAt && c.expiresAt < today).length;
+    const blocked = agCustomers.filter(c => c.status === 'blocked').length;
+    const isActive = a.status !== 'suspended';
+
+    return `
+      <tr>
+        <td>
+          <strong style="color:#0f172a;">🤝 ${esc(a.name)}</strong>
+        </td>
+        <td><span class="cust-code-badge">${esc(a.username)}</span></td>
+        <td>
+          <strong style="font-size:16px; color:#7c3aed;">${total}</strong>
+          <small style="color:#64748b;"> customers</small>
+        </td>
+        <td>
+          <span class="log-action-badge" style="background:#ecfdf5; color:#047857;">🟢 ${active} Active</span>
+          <span class="log-action-badge" style="background:#fef2f2; color:#b91c1c;">🔴 ${expired} Expired</span>
+          <span class="log-action-badge" style="background:#f1f5f9; color:#475569;">⚪ ${blocked} Blocked</span>
+        </td>
+        <td>
+          <span class="status ${isActive ? '' : 'off'}" onclick="toggleAdminUserStatus('${a.id}')">
+            ${isActive ? '🟢 Active' : '⚪ Suspended'}
+          </span>
+        </td>
+        <td>
+          <div class="actions">
+            <button onclick="viewAgentCustomers('${a.id}')" style="background:#f5f3ff; color:#7c3aed; border-color:#ddd6fe;" title="View & Control this Agent's Customers">
+              👁️ Customers (${total})
+            </button>
+            <button onclick="editAdminUser('${a.id}')" title="Edit Agent">✏️</button>
+            <button onclick="toggleAdminUserStatus('${a.id}')" title="${isActive ? 'Suspend Agent' : 'Activate Agent'}">${isActive ? '🔒' : '🔓'}</button>
+            <button class="btn-del" onclick="deleteAdminUser('${a.id}')" title="Delete Agent">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
 }
 
 function applyRolePresetCheckboxes(role) {

@@ -280,6 +280,32 @@
         </div>
       </div>
 
+      <!-- Agent Personal Customer Summary Banner (Visible when logged in as Agent Manager) -->
+      <div id="agent-self-banner" style="display:none; background:linear-gradient(135deg, #4c1d95, #6d28d9); color:#fff; border-radius:12px; padding:16px 20px; margin-bottom:18px; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <div style="font-size:11px; letter-spacing:1.2px; opacity:0.85; font-weight:700;">🤝 AGENT PORTAL • MY CUSTOMERS ONLY</div>
+          <h3 id="agent-self-title" style="margin:4px 0 0; font-size:18px; color:#fff;">Agent Dashboard</h3>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <div style="background:rgba(255,255,255,0.14); padding:8px 14px; border-radius:10px; text-align:center;">
+            <strong id="agent-self-total" style="display:block; font-size:20px;">0</strong>
+            <small style="font-size:11px; opacity:0.9;">Total</small>
+          </div>
+          <div style="background:rgba(16,185,129,0.25); padding:8px 14px; border-radius:10px; text-align:center;">
+            <strong id="agent-self-active" style="display:block; font-size:20px;">0</strong>
+            <small style="font-size:11px; opacity:0.9;">Active</small>
+          </div>
+          <div style="background:rgba(239,68,68,0.28); padding:8px 14px; border-radius:10px; text-align:center;">
+            <strong id="agent-self-expired" style="display:block; font-size:20px;">0</strong>
+            <small style="font-size:11px; opacity:0.9;">Expired</small>
+          </div>
+          <div style="background:rgba(15,23,42,0.35); padding:8px 14px; border-radius:10px; text-align:center;">
+            <strong id="agent-self-blocked" style="display:block; font-size:20px;">0</strong>
+            <small style="font-size:11px; opacity:0.9;">Blocked</small>
+          </div>
+        </div>
+      </div>
+
       <!-- Google Sheet Auto-Sync Bar (Permanent Cloud Backup) -->
       <div class="gsheet-box" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:16px 18px; margin-bottom:18px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
@@ -322,6 +348,10 @@
           <input id="cust-search" placeholder="Search customer by name, phone, email, or code..." oninput="handleCustomerSearch()">
           <button id="clear-cust-search" class="clear-btn" onclick="clearCustomerSearch()" hidden>&times;</button>
         </div>
+
+        <select id="cust-filter-agent" onchange="handleCustomerFilters()">
+          <option value="all">All Agents</option>
+        </select>
 
         <select id="cust-filter-plan" onchange="handleCustomerFilters()">
           <option value="all">All Plans</option>
@@ -486,6 +516,32 @@
             <a class="btn btn-outline" href="https://sazib-tv.vercel.app/" target="_blank" style="text-decoration:none;">Open Live TV ↗</a>
           </div>
           <small id="publish-live-status" style="display:block; margin-top:8px; color:#64748b; font-size:12px;">Connected target: <code>https://sazib-tv.vercel.app/</code></small>
+        </div>
+      </div>
+
+      <!-- Agent Management System (Super Admin Control over all Agents & their separate customer counts) -->
+      <div class="ac-subpanel" id="agent-management-subpanel">
+        <div class="ac-subhead">
+          <div>
+            <h3>🤝 Agent Management System (এজেন্ট ম্যানেজমেন্ট)</h3>
+            <p>প্রত্যেক এজেন্টের আলাদা কাস্টমার সংখ্যা (Total, Active, Expired, Blocked) দেখুন ও সম্পূর্ণ কন্ট্রোল করুন।</p>
+          </div>
+          <button class="primary" style="background:#7c3aed;" onclick="openAddAgentModal()">＋ Add New Agent</button>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Agent Name</th>
+                <th>Username</th>
+                <th>Total Customers</th>
+                <th>Active / Expired / Blocked</th>
+                <th>Status</th>
+                <th style="text-align: right;">Agent Control</th>
+              </tr>
+            </thead>
+            <tbody id="agent-mgmt-rows"></tbody>
+          </table>
         </div>
       </div>
 
@@ -798,6 +854,13 @@
             </select>
           </label>
         </div>
+
+        <label id="cust-agent-wrap">
+          Assigned Agent (এজেন্ট সিলেক্ট করুন)
+          <select id="cust-agent" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:var(--radius-md); margin-top:6px;">
+            <option value="">Direct / Super Admin (No Agent)</option>
+          </select>
+        </label>
 
         <label>
           Admin Notes (Optional)
