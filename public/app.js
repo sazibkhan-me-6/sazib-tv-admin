@@ -1370,12 +1370,27 @@ function fillDefaultAdminLogin() {
   if (p) p.value = 'sazib2026';
 }
 
+function toggleInputPassword(inputId, btn) {
+  const input = $(inputId);
+  if (!input) return;
+  const showing = input.type === 'text';
+  input.type = showing ? 'password' : 'text';
+  if (btn) btn.textContent = showing ? '👁️' : '🙈';
+}
+
 function showAdminGate() {
+  document.body.classList.add('admin-locked');
+  if ($('admin-login-user')) $('admin-login-user').value = '';
+  if ($('admin-login-pass')) {
+    $('admin-login-pass').value = '';
+    $('admin-login-pass').type = 'password';
+  }
   const screen = $('admin-login-screen');
   if (screen) screen.classList.remove('hidden');
 }
 
 function hideAdminGate() {
+  document.body.classList.remove('admin-locked');
   const screen = $('admin-login-screen');
   if (screen) screen.classList.add('hidden');
 }
@@ -1744,6 +1759,18 @@ function applyRolePresetCheckboxes(role) {
   });
 }
 
+const revealedStaffPasswords = new Set();
+
+function toggleStaffPassword(userId) {
+  if (!requirePermission('adminControl')) return;
+  if (revealedStaffPasswords.has(userId)) {
+    revealedStaffPasswords.delete(userId);
+  } else {
+    revealedStaffPasswords.add(userId);
+  }
+  renderAdminUsers();
+}
+
 function renderAdminUsers() {
   const tbody = $('admin-users-rows');
   if (!tbody) return;
@@ -1753,10 +1780,20 @@ function renderAdminUsers() {
     const isSelf = currentAdmin && currentAdmin.id === u.id;
     const perms = getAdminPermissions(u);
     const permBadges = perms.map(p => `<span class="log-action-badge" style="margin:2px;">${PERM_LABELS[p] || p}</span>`).join(' ');
+    const isRevealed = revealedStaffPasswords.has(u.id);
+    const pwDisplay = isRevealed ? esc(u.password || '') : '••••••••';
     return `
       <tr>
         <td><strong>${esc(u.name)}</strong> ${isSelf ? '<small style="color:#2563eb;">(You)</small>' : ''}</td>
         <td><span class="cust-code-badge">${esc(u.username)}</span></td>
+        <td>
+          <div class="staff-pw-cell">
+            <code class="cust-code-badge" style="min-width:78px; text-align:center;">${pwDisplay}</code>
+            <button type="button" class="staff-pw-btn" onclick="toggleStaffPassword('${u.id}')" title="Show / Hide Password">
+              ${isRevealed ? '🙈 Hide' : '👁️ Show'}
+            </button>
+          </div>
+        </td>
         <td><span class="role-badge ${roleClass}">${esc(u.role)}</span></td>
         <td><div style="display:flex; flex-wrap:wrap; gap:3px;">${permBadges}</div></td>
         <td>

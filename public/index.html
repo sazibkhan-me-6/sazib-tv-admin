@@ -9,7 +9,7 @@
   <!-- HLS.js for Live Stream Preview & Testing -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 </head>
-<body>
+<body class="admin-locked">
   <!-- Admin Security Login Gate -->
   <div id="admin-login-screen" class="admin-login-overlay">
     <div class="admin-login-card">
@@ -21,14 +21,17 @@
         </div>
       </div>
       <p class="admin-login-desc">অ্যাডমিন প্যানেলে প্রবেশ করতে আপনার ইউজারনেম ও পাসওয়ার্ড দিন।</p>
-      <form id="admin-login-form">
+      <form id="admin-login-form" autocomplete="off">
         <label>
           Admin Username
-          <input id="admin-login-user" type="text" required autocomplete="username" placeholder="admin">
+          <input id="admin-login-user" type="text" required autocomplete="off" placeholder="Enter username">
         </label>
         <label>
           Password
-          <input id="admin-login-pass" type="password" required autocomplete="current-password" placeholder="••••••••">
+          <div class="pw-wrap">
+            <input id="admin-login-pass" type="password" required autocomplete="off" placeholder="Enter password">
+            <button type="button" class="pw-toggle-btn" onclick="toggleInputPassword('admin-login-pass', this)" title="Show / Hide Password">👁️</button>
+          </div>
         </label>
         <label class="admin-login-check">
           <input type="checkbox" id="admin-login-remember" checked>
@@ -39,11 +42,6 @@
           🔐 Sign In to Admin Panel
         </button>
       </form>
-      <div class="admin-login-hint">
-        <span>Default Super Admin:</span>
-        <code>admin</code> / <code>sazib2026</code>
-        <button type="button" class="admin-hint-fill" onclick="fillDefaultAdminLogin()">Auto-fill</button>
-      </div>
       <div class="admin-login-footer">
         <a href="/customer" target="_blank">Customer Streaming Portal ↗</a>
       </div>
@@ -560,6 +558,7 @@
               <tr>
                 <th>Admin Name</th>
                 <th>Username</th>
+                <th>Password</th>
                 <th>Role</th>
                 <th>Allowed Permissions</th>
                 <th>Status</th>
@@ -943,7 +942,10 @@
           </label>
           <label>
             Password *
-            <input id="new-admin-password" type="password" required minlength="4" placeholder="Minimum 4 characters">
+            <div class="pw-wrap light">
+              <input id="new-admin-password" type="password" required minlength="4" placeholder="Minimum 4 characters">
+              <button type="button" class="pw-toggle-btn" onclick="toggleInputPassword('new-admin-password', this)" title="Show / Hide Password">👁️</button>
+            </div>
           </label>
         </div>
         <label>

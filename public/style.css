@@ -1609,3 +1609,71 @@ td.url {
   color: #7c3aed;
   border: 1px solid #ddd6fe;
 }
+
+/* Blank Dashboard While Locked + Password Show/Hide Toggle */
+body.admin-locked aside.side,
+body.admin-locked main {
+  display: none !important;
+}
+
+.pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.pw-wrap input {
+  margin-top: 0 !important;
+  padding-right: 42px !important;
+  width: 100%;
+}
+
+.pw-toggle-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 4px 6px;
+  color: #94a3b8;
+  border-radius: 6px;
+}
+
+.pw-toggle-btn:hover {
+  background: rgba(148, 163, 184, 0.18);
+  color: #ffffff;
+}
+
+.pw-wrap.light .pw-toggle-btn {
+  color: #475569;
+}
+
+.pw-wrap.light .pw-toggle-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.staff-pw-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.staff-pw-btn {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  border-radius: 6px;
+  padding: 3px 7px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.staff-pw-btn:hover {
+  background: #e2e8f0;
+}
