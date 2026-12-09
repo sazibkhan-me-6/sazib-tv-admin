@@ -86,11 +86,17 @@ function showToast(message, type = 'info') {
 async function initApp() {
   $('backend-status-text').textContent = 'Connecting...';
   
-  // 1. Always load persisted localStorage customers FIRST so site updates NEVER wipe customer data
-  const savedLocalCustomers = loadFromLocalStorage(CUST_STORAGE_KEY);
+  // 1. Always load persisted localStorage customers FIRST (with permanent backup fallback) so reload NEVER wipes data
+  const savedLocalCustomers = loadFromLocalStorage(CUST_STORAGE_KEY) || loadFromLocalStorage('sazibtv_admin_customers_permanent_backup');
   const deletedIds = new Set(loadFromLocalStorage('sazibtv_deleted_customers_v1') || []);
   if (Array.isArray(savedLocalCustomers) && savedLocalCustomers.length > 0) {
     customers = savedLocalCustomers.filter(c => !deletedIds.has(c.id));
+    // Re-sync warm customer list to main site /api/customers on reload so customers never lose session
+    fetch('https://sazib-tv.vercel.app/api/customers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'sync', customers })
+    }).catch(() => {});
   }
 
   // Try loading channels & customers from API

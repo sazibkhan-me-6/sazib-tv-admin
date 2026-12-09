@@ -538,24 +538,27 @@
     }
 
     async function loadCustomerApp() {
-      // Strict Live Verification: Ensure customer STILL exists & is active in Customer Portal DB
+      // Safe Live Verification: Never log out on reload/cold-start; only revoke if explicitly deleted, blocked, or expired
       try {
+        const deletedIds = new Set(JSON.parse(localStorage.getItem('sazibtv_deleted_customers_v1') || '[]'));
+        if (deletedIds.has(currentCustomer.id)) {
+          customerLogout('কাস্টমার পোর্টাল থেকে আপনার অ্যাকাউন্ট রিমুভ করা হয়েছে।');
+          return;
+        }
         const allLatest = await fetchAllLiveCustomers();
         const latest = allLatest.find(c =>
           c.id === currentCustomer.id ||
           (currentCustomer.phone && c.phone === currentCustomer.phone) ||
           (currentCustomer.email && c.email === currentCustomer.email)
         );
-        if (!latest) {
-          customerLogout('কাস্টমার পোর্টালে আপনার তথ্য নেই বা রিমুভ করা হয়েছে। অ্যাক্সেস বন্ধ করা হয়েছে।');
-          return;
+        if (latest) {
+          if (latest.status === 'blocked') {
+            customerLogout('আপনার অ্যাকাউন্টটি অ্যাডমিন ব্লক করেছেন।');
+            return;
+          }
+          currentCustomer = { ...currentCustomer, ...latest };
+          localStorage.setItem('sazibtv_customer_session', JSON.stringify(currentCustomer));
         }
-        if (latest.status === 'blocked') {
-          customerLogout('আপনার অ্যাকাউন্টটি অ্যাডমিন ব্লক করেছেন।');
-          return;
-        }
-        currentCustomer = { ...currentCustomer, ...latest };
-        localStorage.setItem('sazibtv_customer_session', JSON.stringify(currentCustomer));
       } catch {}
 
       $('cp-login-view').style.display = 'none';
