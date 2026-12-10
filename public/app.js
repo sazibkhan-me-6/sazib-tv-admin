@@ -1295,6 +1295,20 @@ const DEFAULT_ADMINS = [
   }
 ];
 
+const DEFAULT_ADVERTISING = {
+  enabled: false,
+  type: 'banner',
+  title: '',
+  subtitle: '',
+  mediaUrl: '',
+  clickUrl: '',
+  ctaText: 'বিস্তারিত দেখুন',
+  height: 'medium',
+  dismissible: true,
+  muted: true,
+  updatedAt: ''
+};
+
 const DEFAULT_ADMIN_SETTINGS = {
   maintenanceMode: false,
   maintenanceMessage: 'System is under scheduled maintenance. We will be back shortly!',
@@ -1302,7 +1316,8 @@ const DEFAULT_ADMIN_SETTINGS = {
   showDemoAccounts: true,
   announcementEnabled: false,
   announcementText: '',
-  supportContact: 'WhatsApp: +8801711-000000'
+  supportContact: 'WhatsApp: 01614703406',
+  advertising: { ...DEFAULT_ADVERTISING }
 };
 
 let adminUsers = [];
@@ -1421,6 +1436,195 @@ function applySettingsToUI() {
   if ($('ctrl-announce-text')) $('ctrl-announce-text').value = adminSettings.announcementText || '';
   if ($('ctrl-support-contact')) $('ctrl-support-contact').value = adminSettings.supportContact || '';
   if ($('ctrl-gh-token')) $('ctrl-gh-token').value = localStorage.getItem('sazibtv_gh_publish_token') || '';
+  applyAdToUI(adminSettings.advertising || DEFAULT_ADVERTISING);
+}
+
+const LIVE_TV_ADS_API = 'https://sazib-tv.vercel.app/api/ads';
+
+function applyAdToUI(ad) {
+  const cfg = { ...DEFAULT_ADVERTISING, ...(ad || {}) };
+  if ($('ad-enabled')) $('ad-enabled').checked = !!cfg.enabled;
+  if ($('ad-type')) $('ad-type').value = cfg.type || 'banner';
+  if ($('ad-height')) $('ad-height').value = cfg.height || 'medium';
+  if ($('ad-title')) $('ad-title').value = cfg.title || '';
+  if ($('ad-subtitle')) $('ad-subtitle').value = cfg.subtitle || '';
+  if ($('ad-media-url')) $('ad-media-url').value = cfg.mediaUrl || '';
+  if ($('ad-click-url')) $('ad-click-url').value = cfg.clickUrl || '';
+  if ($('ad-cta-text')) $('ad-cta-text').value = cfg.ctaText || 'বিস্তারিত দেখুন';
+  if ($('ad-dismissible')) $('ad-dismissible').checked = cfg.dismissible !== false;
+  if ($('ad-muted')) $('ad-muted').checked = cfg.muted !== false;
+  updateAdPreview();
+}
+
+function collectAdConfig() {
+  return {
+    enabled: $('ad-enabled') ? $('ad-enabled').checked : false,
+    type: $('ad-type') ? $('ad-type').value : 'banner',
+    height: $('ad-height') ? $('ad-height').value : 'medium',
+    title: $('ad-title') ? $('ad-title').value.trim() : '',
+    subtitle: $('ad-subtitle') ? $('ad-subtitle').value.trim() : '',
+    mediaUrl: $('ad-media-url') ? $('ad-media-url').value.trim() : '',
+    clickUrl: $('ad-click-url') ? $('ad-click-url').value.trim() : '',
+    ctaText: $('ad-cta-text') ? $('ad-cta-text').value.trim() : 'বিস্তারিত দেখুন',
+    dismissible: $('ad-dismissible') ? $('ad-dismissible').checked : true,
+    muted: $('ad-muted') ? $('ad-muted').checked : true,
+    updatedAt: new Date().toISOString()
+  };
+}
+
+function extractYtIdForAd(url) {
+  if (!url) return null;
+  try {
+    const u = new URL(url.startsWith('http') ? url : 'https://' + url);
+    if (u.hostname.includes('youtu.be')) return u.pathname.replace('/', '').split('/')[0] || null;
+    if (u.hostname.includes('youtube.com')) {
+      const v = u.searchParams.get('v');
+      if (v) return v;
+      const parts = u.pathname.split('/').filter(Boolean);
+      if ((parts[0] === 'embed' || parts[0] === 'shorts' || parts[0] === 'live') && parts[1]) return parts[1];
+    }
+  } catch (e) {}
+  return null;
+}
+
+function updateAdPreview() {
+  const box = $('ad-live-preview');
+  if (!box) return;
+  const cfg = collectAdConfig();
+  const hPx = cfg.height === 'compact' ? '95px' : cfg.height === 'large' ? '210px' : '150px';
+
+  if (!cfg.enabled) {
+    box.innerHTML = '<span style="color:#64748b;">⏸️ বিজ্ঞাপন বর্তমানে বন্ধ (OFF) আছে। চালু করতে উপরের সুইচ ON করুন।</span>';
+    return;
+  }
+
+  if (cfg.type === 'banner' && cfg.mediaUrl) {
+    box.innerHTML = `
+      <div style="position:relative; width:100%; height:${hPx}; border-radius:12px; overflow:hidden; background:#0f172a;">
+        <img src="${escapeHtml(cfg.mediaUrl)}" alt="Ad Banner" style="width:100%; height:100%; object-fit:cover; display:block;" />
+        <span style="position:absolute; top:8px; left:10px; background:rgba(0,0,0,0.68); color:#38bdf8; font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px;">AD • SPONSORED</span>
+        ${(cfg.title || cfg.ctaText) ? `
+          <div style="position:absolute; inset:auto 0 0 0; padding:10px 14px; background:linear-gradient(transparent, rgba(2,6,23,0.9)); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              ${cfg.title ? `<div style="color:#fff; font-weight:700; font-size:14px;">${escapeHtml(cfg.title)}</div>` : ''}
+              ${cfg.subtitle ? `<div style="color:#cbd5e1; font-size:12px;">${escapeHtml(cfg.subtitle)}</div>` : ''}
+            </div>
+            ${cfg.clickUrl ? `<span style="background:#2563eb; color:#fff; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:700; white-space:nowrap;">${escapeHtml(cfg.ctaText || 'বিস্তারিত')}</span>` : ''}
+          </div>
+        ` : ''}
+      </div>`;
+    return;
+  }
+
+  if (cfg.type === 'video' && cfg.mediaUrl) {
+    const ytId = extractYtIdForAd(cfg.mediaUrl);
+    if (ytId) {
+      box.innerHTML = `
+        <div style="position:relative; width:100%; height:${hPx}; border-radius:12px; overflow:hidden; background:#000;">
+          <iframe src="https://www.youtube.com/embed/${ytId}?autoplay=0&mute=1&rel=0" style="width:100%; height:100%; border:none;" allowfullscreen></iframe>
+          <span style="position:absolute; top:8px; left:10px; background:rgba(0,0,0,0.72); color:#34d399; font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px;">VIDEO AD</span>
+        </div>`;
+    } else {
+      box.innerHTML = `
+        <div style="position:relative; width:100%; height:${hPx}; border-radius:12px; overflow:hidden; background:#000;">
+          <video src="${escapeHtml(cfg.mediaUrl)}" muted controls playsinline style="width:100%; height:100%; object-fit:cover;"></video>
+          <span style="position:absolute; top:8px; left:10px; background:rgba(0,0,0,0.72); color:#34d399; font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px;">VIDEO AD</span>
+        </div>`;
+    }
+    return;
+  }
+
+  box.innerHTML = `
+    <div style="width:100%; min-height:${hPx}; border-radius:12px; padding:16px 20px; background:linear-gradient(135deg, #1d4ed8, #7c3aed, #db2777); display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+      <div>
+        <span style="background:rgba(255,255,255,0.2); color:#fff; font-size:10px; font-weight:800; padding:2px 8px; border-radius:999px;">SPONSORED</span>
+        <div style="color:#fff; font-size:17px; font-weight:800; margin-top:6px;">${escapeHtml(cfg.title || 'আপনার বিজ্ঞাপনের শিরোনাম এখানে দেখাবে')}</div>
+        ${cfg.subtitle ? `<div style="color:#e2e8f0; font-size:13px; margin-top:3px;">${escapeHtml(cfg.subtitle)}</div>` : ''}
+      </div>
+      <span style="background:#ffffff; color:#1e1b4b; padding:9px 16px; border-radius:10px; font-size:13px; font-weight:800;">${escapeHtml(cfg.ctaText || 'বিস্তারিত দেখুন')} ↗</span>
+    </div>`;
+}
+
+function handleAdImageUpload(event) {
+  const file = event.target && event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const img = new Image();
+    img.onload = function () {
+      const maxW = 1200;
+      const scale = img.width > maxW ? (maxW / img.width) : 1;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+      if ($('ad-media-url')) $('ad-media-url').value = dataUrl;
+      if ($('ad-type')) $('ad-type').value = 'banner';
+      if ($('ad-enabled')) $('ad-enabled').checked = true;
+      updateAdPreview();
+      showToast('ব্যানার ছবি আপলোড হয়েছে! এখন "Save & Publish Ad Live" ক্লিক করুন।', 'success');
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function saveAndPublishAd() {
+  if (!requirePermission('adminControl')) return;
+  const adCfg = collectAdConfig();
+  adminSettings.advertising = adCfg;
+  adminSettings.updatedAt = new Date().toISOString();
+  localStorage.setItem(ADMIN_SETTINGS_KEY, JSON.stringify(adminSettings));
+
+  const statusEl = $('ad-publish-status');
+  if (statusEl) statusEl.textContent = '⏳ মেইন টিভিতে লাইভ আপডেট হচ্ছে...';
+
+  let liveSynced = false;
+  try {
+    const r = await fetch(LIVE_TV_ADS_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ advertising: adCfg })
+    });
+    if (r.ok) liveSynced = true;
+  } catch (e) {}
+
+  // Also permanently commit to site-control.json if GitHub Publish Token is set
+  const token = ($('ctrl-gh-token') ? $('ctrl-gh-token').value.trim() : '') || localStorage.getItem('sazibtv_gh_publish_token') || '';
+  if (token) {
+    try {
+      await githubUpdateFile(token, 'public/site-control.json', adminSettings, 'chore(admin): live update Main TV advertising');
+    } catch (e) {}
+  }
+
+  logAdminAction('AD_UPDATED', `Main TV Ad ${adCfg.enabled ? 'ENABLED' : 'DISABLED'} (${adCfg.type})`);
+  if (statusEl) {
+    statusEl.innerHTML = liveSynced
+      ? '✅ <strong>লাইভ হয়েছে!</strong> <code>sazib-tv.vercel.app</code>-এ এখনই দেখা যাবে।'
+      : '✅ সেভ হয়েছে! (সার্ভার কানেক্ট হলেই লাইভ হয়ে যাবে)';
+  }
+  showToast(adCfg.enabled ? '📢 মেইন টিভিতে বিজ্ঞাপন লাইভ হয়েছে!' : '⏸️ মেইন টিভির বিজ্ঞাপন বন্ধ করা হয়েছে।', 'success');
+}
+
+async function clearAdvertising() {
+  if (!requirePermission('adminControl')) return;
+  applyAdToUI({ ...DEFAULT_ADVERTISING, enabled: false });
+  await saveAndPublishAd();
+}
+
+async function fetchLiveAdConfig() {
+  try {
+    const r = await fetch(`${LIVE_TV_ADS_API}?t=${Date.now()}`);
+    if (r.ok) {
+      const data = await r.json();
+      if (data && data.advertising) {
+        adminSettings.advertising = { ...DEFAULT_ADVERTISING, ...data.advertising };
+        applyAdToUI(adminSettings.advertising);
+      }
+    }
+  } catch (e) {}
 }
 
 function saveGithubToken() {
@@ -1504,6 +1708,7 @@ async function saveAdminSettings(showSuccessToast = false) {
     announcementEnabled: $('ctrl-announce-on') ? $('ctrl-announce-on').checked : false,
     announcementText: $('ctrl-announce-text') ? $('ctrl-announce-text').value.trim() : '',
     supportContact: $('ctrl-support-contact') ? $('ctrl-support-contact').value.trim() : '',
+    advertising: collectAdConfig(),
     updatedAt: new Date().toISOString()
   };
 
@@ -2060,6 +2265,7 @@ function initAdminControl() {
   }
 
   applySettingsToUI();
+  fetchLiveAdConfig();
   renderAdminUsers();
   renderAuditLogs();
 }

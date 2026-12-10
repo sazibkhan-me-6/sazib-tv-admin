@@ -10,5 +10,18 @@
   "googleSheetUrl": "",
   "googleScriptUrl": "",
   "adminPanelUrl": "https://sazib-tv-admin.vercel.app/",
-  "updatedAt": "2026-12-06T22:42:00.000Z"
+  "advertising": {
+    "enabled": false,
+    "type": "banner",
+    "title": "",
+    "subtitle": "",
+    "mediaUrl": "",
+    "clickUrl": "",
+    "ctaText": "বিস্তারিত দেখুন",
+    "height": "medium",
+    "dismissible": true,
+    "muted": true,
+    "updatedAt": ""
+  },
+  "updatedAt": "2026-12-11T03:45:00.000Z"
 }

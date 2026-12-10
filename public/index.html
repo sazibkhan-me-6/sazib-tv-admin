@@ -517,6 +517,94 @@
         </div>
       </div>
 
+      <!-- Main TV Top Advertising Manager (Banner & Video Ads) -->
+      <div class="ac-subpanel" id="ad-management-subpanel" style="margin-bottom:22px;">
+        <div class="ac-subhead">
+          <div>
+            <h3>📺 Main TV Advertising Control (ব্যানার ও ভিডিও বিজ্ঞাপন)</h3>
+            <p>মেইন টিভির (<code>sazib-tv.vercel.app</code>) একদম উপরে ব্যানার ছবি, ভিডিও (.mp4 / YouTube) অথবা প্রোমো অ্যাড চালু ও কন্ট্রোল করুন।</p>
+          </div>
+          <label class="switch" title="Enable/Disable Top Advertising">
+            <input type="checkbox" id="ad-enabled" onchange="updateAdPreview()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-top:14px;">
+          <div class="ac-input-group">
+            <label>বিজ্ঞাপনের ধরন (Ad Type)</label>
+            <select id="ad-type" onchange="updateAdPreview()">
+              <option value="banner">🖼️ Banner Image Ad (ছবির ব্যানার)</option>
+              <option value="video">🎬 Video Ad (.mp4 / YouTube ভিডিও)</option>
+              <option value="promo">✨ Text Promo Banner (টেক্সট ও বাটন ব্যানার)</option>
+            </select>
+          </div>
+
+          <div class="ac-input-group">
+            <label>ব্যানার সাইজ / উচ্চতা (Height)</label>
+            <select id="ad-height" onchange="updateAdPreview()">
+              <option value="compact">Compact (ছোট — 95px)</option>
+              <option value="medium" selected>Medium (মাঝারি — 150px)</option>
+              <option value="large">Large (বড় — 210px)</option>
+            </select>
+          </div>
+
+          <div class="ac-input-group">
+            <label>শিরোনাম (Ad Title — ঐচ্ছিক)</label>
+            <input id="ad-title" placeholder="যেমন: 🔥 স্পেশাল অফার! ৫০% ছাড়ে প্রিমিয়াম প্যাকেজ" oninput="updateAdPreview()">
+          </div>
+
+          <div class="ac-input-group">
+            <label>বিবরণ (Subtitle — ঐচ্ছিক)</label>
+            <input id="ad-subtitle" placeholder="যেমন: আজই যোগাযোগ করুন অথবা নিচের বাটনে ক্লিক করুন" oninput="updateAdPreview()">
+          </div>
+
+          <div class="ac-input-group" style="grid-column: 1 / -1;">
+            <label>ব্যানার ছবি অথবা ভিডিও লিংক (Image URL / .mp4 / YouTube URL)</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input id="ad-media-url" style="flex:1; min-width:240px;" placeholder="https://example.com/banner.jpg অথবা https://example.com/ad.mp4 অথবা YouTube লিংক" oninput="updateAdPreview()">
+              <label class="btn btn-outline" style="cursor:pointer; display:inline-flex; align-items:center; gap:6px; margin:0; white-space:nowrap;">
+                📤 ব্যানার আপলোড
+                <input type="file" id="ad-image-upload" accept="image/*" style="display:none;" onchange="handleAdImageUpload(event)">
+              </label>
+            </div>
+          </div>
+
+          <div class="ac-input-group">
+            <label>ক্লিক লিংক (Click URL — ক্লিক করলে যেখানে যাবে)</label>
+            <input id="ad-click-url" placeholder="https://wa.me/8801614703406 অথবা ওয়েবসাইট লিংক" oninput="updateAdPreview()">
+          </div>
+
+          <div class="ac-input-group">
+            <label>বাটন টেক্সট (CTA Button Text)</label>
+            <input id="ad-cta-text" placeholder="যেমন: এখনই দেখুন / Order Now" value="বিস্তারিত দেখুন" oninput="updateAdPreview()">
+          </div>
+        </div>
+
+        <div style="display:flex; gap:20px; flex-wrap:wrap; align-items:center; margin-top:12px;">
+          <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; color:#cbd5e1; cursor:pointer;">
+            <input type="checkbox" id="ad-dismissible" checked onchange="updateAdPreview()"> কাস্টমার ক্লোজ (×) করতে পারবে
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:8px; font-size:13px; color:#cbd5e1; cursor:pointer;">
+            <input type="checkbox" id="ad-muted" checked onchange="updateAdPreview()"> ভিডিও অটো-প্লে মিউট থাকবে (সুপারিশকৃত)
+          </label>
+        </div>
+
+        <!-- Live Ad Preview -->
+        <div style="margin-top:16px;">
+          <div style="font-size:12px; font-weight:700; color:#94a3b8; margin-bottom:6px;">👁️ লাইভ প্রিভিউ (মেইন টিভির উপরে যেমন দেখাবে):</div>
+          <div id="ad-live-preview" style="border:1px dashed rgba(56,189,248,0.4); border-radius:14px; padding:12px; background:rgba(2,6,23,0.6); min-height:70px; display:flex; align-items:center; justify-content:center; color:#64748b; font-size:13px;">
+            বিজ্ঞাপন চালু করে ছবি বা ভিডিও লিংক দিন — এখানে প্রিভিউ দেখাবে।
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:14px;">
+          <button class="primary" onclick="saveAndPublishAd()">🚀 Save &amp; Publish Ad Live</button>
+          <button class="btn btn-outline" onclick="clearAdvertising()">🗑️ Ad বন্ধ ও ক্লিয়ার করুন</button>
+          <span id="ad-publish-status" style="font-size:12px; color:#94a3b8;"></span>
+        </div>
+      </div>
+
       <!-- Agent Management System (Super Admin Control over all Agents & their separate customer counts) -->
       <div class="ac-subpanel" id="agent-management-subpanel">
         <div class="ac-subhead">
