@@ -1439,6 +1439,10 @@ function applySettingsToUI() {
   applyAdToUI(adminSettings.advertising || DEFAULT_ADVERTISING);
 }
 
+function escapeHtml(str) {
+  return esc(str);
+}
+
 const LIVE_TV_ADS_API = 'https://sazib-tv.vercel.app/api/ads';
 
 function applyAdToUI(ad) {
