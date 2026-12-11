@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Sazib TV Internal Channel & Subscription Management Dashboard">
   <title>Sazib TV - Admin Control Center</title>
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
@@ -506,8 +508,8 @@
           <h3>🚀 Live Publish to sazib-tv.vercel.app</h3>
           <p class="ac-desc">Push channel edits, Maintenance Mode, Announcements, and Streaming switches directly to <strong>sazib-tv.vercel.app</strong>.</p>
           <div class="ac-input-group">
-            <label>GitHub Publish Token (Stored locally in your browser only)</label>
-            <input id="ctrl-gh-token" type="password" placeholder="ghp_xxxxxxxxxxxx (Optional for cloud publish)" onblur="saveGithubToken()">
+            <label>Cloud Publish Key (Stored locally in your browser only)</label>
+            <input id="ctrl-gh-token" type="password" placeholder="Optional cloud sync key" onblur="saveGithubToken()">
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
             <button class="primary" onclick="publishLiveToSazibTv()">🚀 Publish Live Now</button>
