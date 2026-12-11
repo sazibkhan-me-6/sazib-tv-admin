@@ -541,22 +541,54 @@
           </div>
 
           <div class="ac-input-group">
-            <label>ব্যানার সাইজ / উচ্চতা (Height)</label>
-            <select id="ad-height" onchange="updateAdPreview()">
-              <option value="compact">Compact (ছোট — 95px)</option>
-              <option value="medium" selected>Medium (মাঝারি — 150px)</option>
-              <option value="large">Large (বড় — 210px)</option>
+            <label>বিজ্ঞাপন অ্যানিমেশন (Ad Animation)</label>
+            <select id="ad-animation" onchange="updateAdPreview()">
+              <option value="none">⏸️ কোনো অ্যানিমেশন নেই (Static)</option>
+              <option value="pulse-glow" selected>✨ Neon Pulse Glow (গ্লোয়িং পালস)</option>
+              <option value="slide-in">🚀 Smooth Float &amp; Slide (ভাসমান স্লাইড)</option>
+              <option value="zoom-breathe">🔍 Slow Zoom Breathe (জুম ইন-আউট)</option>
+              <option value="shimmer">⚡ Luxury Shimmer Shine (শাইনিং লাইট)</option>
+              <option value="bounce-soft">🎯 Soft Bounce (হালকা বাউন্স)</option>
+              <option value="marquee-text">📢 Scrolling Marquee Text (চলন্ত টেক্সট)</option>
             </select>
           </div>
 
           <div class="ac-input-group">
-            <label>শিরোনাম (Ad Title — ঐচ্ছিক)</label>
-            <input id="ad-title" placeholder="যেমন: 🔥 স্পেশাল অফার! ৫০% ছাড়ে প্রিমিয়াম প্যাকেজ" oninput="updateAdPreview()">
+            <label>ব্যানারের প্রস্থ (Width): <strong id="ad-width-val" style="color:#38bdf8;">100%</strong></label>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button type="button" class="btn btn-outline" style="padding:4px 10px;" onclick="stepAdRange('ad-width', -5)">−</button>
+              <input type="range" id="ad-width" min="30" max="100" step="5" value="100" style="flex:1;" oninput="updateAdPreview()">
+              <button type="button" class="btn btn-outline" style="padding:4px 10px;" onclick="stepAdRange('ad-width', 5)">+</button>
+            </div>
           </div>
 
           <div class="ac-input-group">
-            <label>বিবরণ (Subtitle — ঐচ্ছিক)</label>
+            <label>ব্যানারের উচ্চতা / দৈর্ঘ্য (Height): <strong id="ad-height-px-val" style="color:#38bdf8;">150px</strong></label>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button type="button" class="btn btn-outline" style="padding:4px 10px;" onclick="stepAdRange('ad-height-px', -10)">−</button>
+              <input type="range" id="ad-height-px" min="60" max="420" step="10" value="150" style="flex:1;" oninput="updateAdPreview()">
+              <button type="button" class="btn btn-outline" style="padding:4px 10px;" onclick="stepAdRange('ad-height-px', 10)">+</button>
+            </div>
+          </div>
+
+          <div class="ac-input-group">
+            <label>শিরোনাম (Ad Title) — ফন্ট সাইজ: <strong id="ad-title-size-val" style="color:#34d399;">18px</strong></label>
+            <input id="ad-title" placeholder="যেমন: 🔥 স্পেশাল অফার! ৫০% ছাড়ে প্রিমিয়াম প্যাকেজ" oninput="updateAdPreview()">
+            <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+              <button type="button" class="btn btn-outline" style="padding:2px 9px; font-size:12px;" onclick="stepAdRange('ad-title-size', -2)">A−</button>
+              <input type="range" id="ad-title-size" min="12" max="42" step="1" value="18" style="flex:1;" oninput="updateAdPreview()">
+              <button type="button" class="btn btn-outline" style="padding:2px 9px; font-size:12px;" onclick="stepAdRange('ad-title-size', 2)">A+</button>
+            </div>
+          </div>
+
+          <div class="ac-input-group">
+            <label>বিবরণ (Subtitle) — ফন্ট সাইজ: <strong id="ad-subtitle-size-val" style="color:#34d399;">13px</strong></label>
             <input id="ad-subtitle" placeholder="যেমন: আজই যোগাযোগ করুন অথবা নিচের বাটনে ক্লিক করুন" oninput="updateAdPreview()">
+            <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+              <button type="button" class="btn btn-outline" style="padding:2px 9px; font-size:12px;" onclick="stepAdRange('ad-subtitle-size', -1)">A−</button>
+              <input type="range" id="ad-subtitle-size" min="10" max="28" step="1" value="13" style="flex:1;" oninput="updateAdPreview()">
+              <button type="button" class="btn btn-outline" style="padding:2px 9px; font-size:12px;" onclick="stepAdRange('ad-subtitle-size', 1)">A+</button>
+            </div>
           </div>
 
           <div class="ac-input-group" style="grid-column: 1 / -1;">

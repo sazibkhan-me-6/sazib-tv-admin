@@ -19,6 +19,11 @@
     "clickUrl": "",
     "ctaText": "বিস্তারিত দেখুন",
     "height": "medium",
+    "widthPercent": 100,
+    "heightPx": 150,
+    "titleSize": 18,
+    "subtitleSize": 13,
+    "animation": "pulse-glow",
     "dismissible": true,
     "muted": true,
     "updatedAt": ""

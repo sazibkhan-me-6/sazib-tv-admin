@@ -1304,6 +1304,11 @@ const DEFAULT_ADVERTISING = {
   clickUrl: '',
   ctaText: 'বিস্তারিত দেখুন',
   height: 'medium',
+  widthPercent: 100,
+  heightPx: 150,
+  titleSize: 18,
+  subtitleSize: 13,
+  animation: 'pulse-glow',
   dismissible: true,
   muted: true,
   updatedAt: ''
@@ -1445,11 +1450,26 @@ function escapeHtml(str) {
 
 const LIVE_TV_ADS_API = 'https://sazib-tv.vercel.app/api/ads';
 
+function stepAdRange(id, delta) {
+  const el = $(id);
+  if (!el) return;
+  const min = Number(el.min || 0);
+  const max = Number(el.max || 100);
+  const next = Math.max(min, Math.min(max, Number(el.value || 0) + delta));
+  el.value = String(next);
+  updateAdPreview();
+}
+
 function applyAdToUI(ad) {
   const cfg = { ...DEFAULT_ADVERTISING, ...(ad || {}) };
   if ($('ad-enabled')) $('ad-enabled').checked = !!cfg.enabled;
   if ($('ad-type')) $('ad-type').value = cfg.type || 'banner';
-  if ($('ad-height')) $('ad-height').value = cfg.height || 'medium';
+  if ($('ad-animation')) $('ad-animation').value = cfg.animation || 'pulse-glow';
+  if ($('ad-width')) $('ad-width').value = String(cfg.widthPercent || 100);
+  const fallbackH = cfg.height === 'compact' ? 95 : cfg.height === 'large' ? 210 : 150;
+  if ($('ad-height-px')) $('ad-height-px').value = String(cfg.heightPx || fallbackH);
+  if ($('ad-title-size')) $('ad-title-size').value = String(cfg.titleSize || 18);
+  if ($('ad-subtitle-size')) $('ad-subtitle-size').value = String(cfg.subtitleSize || 13);
   if ($('ad-title')) $('ad-title').value = cfg.title || '';
   if ($('ad-subtitle')) $('ad-subtitle').value = cfg.subtitle || '';
   if ($('ad-media-url')) $('ad-media-url').value = cfg.mediaUrl || '';
@@ -1461,10 +1481,19 @@ function applyAdToUI(ad) {
 }
 
 function collectAdConfig() {
+  const widthPercent = $('ad-width') ? Number($('ad-width').value) : 100;
+  const heightPx = $('ad-height-px') ? Number($('ad-height-px').value) : 150;
+  const titleSize = $('ad-title-size') ? Number($('ad-title-size').value) : 18;
+  const subtitleSize = $('ad-subtitle-size') ? Number($('ad-subtitle-size').value) : 13;
   return {
     enabled: $('ad-enabled') ? $('ad-enabled').checked : false,
     type: $('ad-type') ? $('ad-type').value : 'banner',
-    height: $('ad-height') ? $('ad-height').value : 'medium',
+    height: heightPx <= 110 ? 'compact' : heightPx >= 190 ? 'large' : 'medium',
+    widthPercent,
+    heightPx,
+    titleSize,
+    subtitleSize,
+    animation: $('ad-animation') ? $('ad-animation').value : 'pulse-glow',
     title: $('ad-title') ? $('ad-title').value.trim() : '',
     subtitle: $('ad-subtitle') ? $('ad-subtitle').value.trim() : '',
     mediaUrl: $('ad-media-url') ? $('ad-media-url').value.trim() : '',
@@ -1493,9 +1522,16 @@ function extractYtIdForAd(url) {
 
 function updateAdPreview() {
   const box = $('ad-live-preview');
-  if (!box) return;
   const cfg = collectAdConfig();
-  const hPx = cfg.height === 'compact' ? '95px' : cfg.height === 'large' ? '210px' : '150px';
+  if ($('ad-width-val')) $('ad-width-val').textContent = `${cfg.widthPercent}%`;
+  if ($('ad-height-px-val')) $('ad-height-px-val').textContent = `${cfg.heightPx}px`;
+  if ($('ad-title-size-val')) $('ad-title-size-val').textContent = `${cfg.titleSize}px`;
+  if ($('ad-subtitle-size-val')) $('ad-subtitle-size-val').textContent = `${cfg.subtitleSize}px`;
+  if (!box) return;
+
+  const hPx = `${cfg.heightPx}px`;
+  const wPct = `${cfg.widthPercent}%`;
+  const animCls = cfg.animation && cfg.animation !== 'none' ? `ad-anim-${cfg.animation}` : '';
 
   if (!cfg.enabled) {
     box.innerHTML = '<span style="color:#64748b;">⏸️ বিজ্ঞাপন বর্তমানে বন্ধ (OFF) আছে। চালু করতে উপরের সুইচ ON করুন।</span>';
@@ -1504,14 +1540,14 @@ function updateAdPreview() {
 
   if (cfg.type === 'banner' && cfg.mediaUrl) {
     box.innerHTML = `
-      <div style="position:relative; width:100%; height:${hPx}; border-radius:12px; overflow:hidden; background:#0f172a;">
+      <div class="ad-preview-stage ${animCls}" style="position:relative; width:${wPct}; margin:0 auto; height:${hPx}; border-radius:12px; overflow:hidden; background:#0f172a;">
         <img src="${escapeHtml(cfg.mediaUrl)}" alt="Ad Banner" style="width:100%; height:100%; object-fit:cover; display:block;" />
         <span style="position:absolute; top:8px; left:10px; background:rgba(0,0,0,0.68); color:#38bdf8; font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px;">AD • SPONSORED</span>
-        ${(cfg.title || cfg.ctaText) ? `
+        ${(cfg.title || cfg.subtitle || cfg.clickUrl) ? `
           <div style="position:absolute; inset:auto 0 0 0; padding:10px 14px; background:linear-gradient(transparent, rgba(2,6,23,0.9)); display:flex; align-items:center; justify-content:space-between; gap:10px;">
-            <div>
-              ${cfg.title ? `<div style="color:#fff; font-weight:700; font-size:14px;">${escapeHtml(cfg.title)}</div>` : ''}
-              ${cfg.subtitle ? `<div style="color:#cbd5e1; font-size:12px;">${escapeHtml(cfg.subtitle)}</div>` : ''}
+            <div class="${cfg.animation === 'marquee-text' ? 'ad-marquee-text' : ''}" style="min-width:0; flex:1;">
+              ${cfg.title ? `<div style="color:#fff; font-weight:800; font-size:${cfg.titleSize}px; line-height:1.25;">${escapeHtml(cfg.title)}</div>` : ''}
+              ${cfg.subtitle ? `<div style="color:#cbd5e1; font-size:${cfg.subtitleSize}px; margin-top:2px;">${escapeHtml(cfg.subtitle)}</div>` : ''}
             </div>
             ${cfg.clickUrl ? `<span style="background:#2563eb; color:#fff; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:700; white-space:nowrap;">${escapeHtml(cfg.ctaText || 'বিস্তারিত')}</span>` : ''}
           </div>
@@ -1524,13 +1560,13 @@ function updateAdPreview() {
     const ytId = extractYtIdForAd(cfg.mediaUrl);
     if (ytId) {
       box.innerHTML = `
-        <div style="position:relative; width:100%; height:${hPx}; border-radius:12px; overflow:hidden; background:#000;">
+        <div class="ad-preview-stage ${animCls}" style="position:relative; width:${wPct}; margin:0 auto; height:${hPx}; border-radius:12px; overflow:hidden; background:#000;">
           <iframe src="https://www.youtube.com/embed/${ytId}?autoplay=0&mute=1&rel=0" style="width:100%; height:100%; border:none;" allowfullscreen></iframe>
           <span style="position:absolute; top:8px; left:10px; background:rgba(0,0,0,0.72); color:#34d399; font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px;">VIDEO AD</span>
         </div>`;
     } else {
       box.innerHTML = `
-        <div style="position:relative; width:100%; height:${hPx}; border-radius:12px; overflow:hidden; background:#000;">
+        <div class="ad-preview-stage ${animCls}" style="position:relative; width:${wPct}; margin:0 auto; height:${hPx}; border-radius:12px; overflow:hidden; background:#000;">
           <video src="${escapeHtml(cfg.mediaUrl)}" muted controls playsinline style="width:100%; height:100%; object-fit:cover;"></video>
           <span style="position:absolute; top:8px; left:10px; background:rgba(0,0,0,0.72); color:#34d399; font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px;">VIDEO AD</span>
         </div>`;
@@ -1539,13 +1575,13 @@ function updateAdPreview() {
   }
 
   box.innerHTML = `
-    <div style="width:100%; min-height:${hPx}; border-radius:12px; padding:16px 20px; background:linear-gradient(135deg, #1d4ed8, #7c3aed, #db2777); display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
-      <div>
+    <div class="ad-preview-stage ${animCls}" style="width:${wPct}; margin:0 auto; min-height:${hPx}; border-radius:12px; padding:16px 20px; background:linear-gradient(135deg, #1d4ed8, #7c3aed, #db2777); display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; overflow:hidden; position:relative;">
+      <div class="${cfg.animation === 'marquee-text' ? 'ad-marquee-text' : ''}" style="min-width:0; flex:1;">
         <span style="background:rgba(255,255,255,0.2); color:#fff; font-size:10px; font-weight:800; padding:2px 8px; border-radius:999px;">SPONSORED</span>
-        <div style="color:#fff; font-size:17px; font-weight:800; margin-top:6px;">${escapeHtml(cfg.title || 'আপনার বিজ্ঞাপনের শিরোনাম এখানে দেখাবে')}</div>
-        ${cfg.subtitle ? `<div style="color:#e2e8f0; font-size:13px; margin-top:3px;">${escapeHtml(cfg.subtitle)}</div>` : ''}
+        <div style="color:#fff; font-size:${cfg.titleSize}px; font-weight:800; margin-top:6px; line-height:1.25;">${escapeHtml(cfg.title || 'আপনার বিজ্ঞাপনের শিরোনাম এখানে দেখাবে')}</div>
+        ${cfg.subtitle ? `<div style="color:#e2e8f0; font-size:${cfg.subtitleSize}px; margin-top:3px;">${escapeHtml(cfg.subtitle)}</div>` : ''}
       </div>
-      <span style="background:#ffffff; color:#1e1b4b; padding:9px 16px; border-radius:10px; font-size:13px; font-weight:800;">${escapeHtml(cfg.ctaText || 'বিস্তারিত দেখুন')} ↗</span>
+      <span style="background:#ffffff; color:#1e1b4b; padding:9px 16px; border-radius:10px; font-size:13px; font-weight:800; white-space:nowrap;">${escapeHtml(cfg.ctaText || 'বিস্তারিত দেখুন')} ↗</span>
     </div>`;
 }
 
