@@ -543,7 +543,7 @@
           </div>
 
           <div class="ac-input-group">
-            <label>বিজ্ঞাপন অ্যানিমেশন (Ad Animation)</label>
+            <label>বিজ্ঞাপন অ্যানিমেশন (Card Animation)</label>
             <select id="ad-animation" onchange="updateAdPreview()">
               <option value="none">⏸️ কোনো অ্যানিমেশন নেই (Static)</option>
               <option value="pulse-glow" selected>✨ Neon Pulse Glow (গ্লোয়িং পালস)</option>
@@ -553,6 +553,25 @@
               <option value="bounce-soft">🎯 Soft Bounce (হালকা বাউন্স)</option>
               <option value="marquee-text">📢 Scrolling Marquee Text (চলন্ত টেক্সট)</option>
             </select>
+          </div>
+
+          <div class="ac-input-group">
+            <label>একাধিক অ্যাড পরিবর্তনের অ্যানিমেশন (Slide Transition)</label>
+            <select id="ad-transition" onchange="updateAdPreview()">
+              <option value="slide" selected>➡️ Smooth Slide (ডান থেকে বামে স্লাইড)</option>
+              <option value="fade">✨ Cross Fade (স্মুথ ফেইড)</option>
+              <option value="zoom">🔍 Zoom Pop (জুম অ্যানিমেশন)</option>
+              <option value="flip">🔄 3D Flip (থ্রিডি ফ্লিপ)</option>
+            </select>
+          </div>
+
+          <div class="ac-input-group">
+            <label>অটো-স্লাইড সময় (প্রতিটি অ্যাড কত সেকেন্ড দেখাবে): <strong id="ad-interval-val" style="color:#f59e0b;">5s</strong></label>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button type="button" class="btn btn-outline" style="padding:4px 10px;" onclick="stepAdRange('ad-interval', -1)">−</button>
+              <input type="range" id="ad-interval" min="3" max="30" step="1" value="5" style="flex:1;" oninput="updateAdPreview()">
+              <button type="button" class="btn btn-outline" style="padding:4px 10px;" onclick="stepAdRange('ad-interval', 1)">+</button>
+            </div>
           </div>
 
           <div class="ac-input-group">
@@ -624,17 +643,31 @@
           </label>
         </div>
 
+        <!-- Multi-Ad Action Buttons -->
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:14px;">
+          <button type="button" class="btn btn-outline" style="border-color:#38bdf8; color:#38bdf8; font-weight:700;" id="ad-add-item-btn" onclick="addOrUpdateAdItem()">➕ লিস্টে নতুন অ্যাড যুক্ত করুন</button>
+          <button type="button" class="btn btn-outline" id="ad-cancel-edit-btn" style="display:none;" onclick="cancelAdItemEdit()">✖ এডিট বাতিল</button>
+        </div>
+
+        <!-- Multi-Ad Playlist Box -->
+        <div style="margin-top:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:12.5px; font-weight:700; color:#e2e8f0;">📋 যুক্ত করা অ্যাড লিস্ট (<span id="ad-items-count">0</span>টি অ্যাড — মেইন টিভিতে একটার পর একটা অ্যানিমেশন আকারে ঘুরবে):</span>
+          </div>
+          <div id="ad-items-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
         <!-- Live Ad Preview -->
         <div style="margin-top:16px;">
-          <div style="font-size:12px; font-weight:700; color:#94a3b8; margin-bottom:6px;">👁️ লাইভ প্রিভিউ (মেইন টিভির উপরে যেমন দেখাবে):</div>
+          <div style="font-size:12px; font-weight:700; color:#94a3b8; margin-bottom:6px;">👁️ লাইভ অ্যানিমেটেড প্রিভিউ (মেইন টিভির উপরে যেমন দেখাবে):</div>
           <div id="ad-live-preview" style="border:1px dashed rgba(56,189,248,0.4); border-radius:14px; padding:12px; background:rgba(2,6,23,0.6); min-height:70px; display:flex; align-items:center; justify-content:center; color:#64748b; font-size:13px;">
             বিজ্ঞাপন চালু করে ছবি বা ভিডিও লিংক দিন — এখানে প্রিভিউ দেখাবে।
           </div>
         </div>
 
         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:14px;">
-          <button class="primary" onclick="saveAndPublishAd()">🚀 Save &amp; Publish Ad Live</button>
-          <button class="btn btn-outline" onclick="clearAdvertising()">🗑️ Ad বন্ধ ও ক্লিয়ার করুন</button>
+          <button class="primary" onclick="saveAndPublishAd()">🚀 Save &amp; Publish All Ads Live</button>
+          <button class="btn btn-outline" onclick="clearAdvertising()">🗑️ সব অ্যাড বন্ধ ও ক্লিয়ার করুন</button>
           <span id="ad-publish-status" style="font-size:12px; color:#94a3b8;"></span>
         </div>
       </div>

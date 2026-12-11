@@ -24,6 +24,9 @@
     "titleSize": 18,
     "subtitleSize": 13,
     "animation": "pulse-glow",
+    "transitionStyle": "slide",
+    "slideIntervalSec": 5,
+    "ads": [],
     "dismissible": true,
     "muted": true,
     "updatedAt": ""

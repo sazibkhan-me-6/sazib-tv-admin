@@ -1309,10 +1309,18 @@ const DEFAULT_ADVERTISING = {
   titleSize: 18,
   subtitleSize: 13,
   animation: 'pulse-glow',
+  transitionStyle: 'slide',
+  slideIntervalSec: 5,
+  ads: [],
   dismissible: true,
   muted: true,
   updatedAt: ''
 };
+
+let adPlaylist = [];
+let editingAdId = null;
+let adPreviewSlideIdx = 0;
+let adPreviewTimer = null;
 
 const DEFAULT_ADMIN_SETTINGS = {
   maintenanceMode: false,
@@ -1465,6 +1473,8 @@ function applyAdToUI(ad) {
   if ($('ad-enabled')) $('ad-enabled').checked = !!cfg.enabled;
   if ($('ad-type')) $('ad-type').value = cfg.type || 'banner';
   if ($('ad-animation')) $('ad-animation').value = cfg.animation || 'pulse-glow';
+  if ($('ad-transition')) $('ad-transition').value = cfg.transitionStyle || 'slide';
+  if ($('ad-interval')) $('ad-interval').value = String(cfg.slideIntervalSec || 5);
   if ($('ad-width')) $('ad-width').value = String(cfg.widthPercent || 100);
   const fallbackH = cfg.height === 'compact' ? 95 : cfg.height === 'large' ? 210 : 150;
   if ($('ad-height-px')) $('ad-height-px').value = String(cfg.heightPx || fallbackH);
@@ -1477,6 +1487,23 @@ function applyAdToUI(ad) {
   if ($('ad-cta-text')) $('ad-cta-text').value = cfg.ctaText || 'বিস্তারিত দেখুন';
   if ($('ad-dismissible')) $('ad-dismissible').checked = cfg.dismissible !== false;
   if ($('ad-muted')) $('ad-muted').checked = cfg.muted !== false;
+
+  if (Array.isArray(cfg.ads)) {
+    adPlaylist = cfg.ads.map((item, idx) => ({
+      id: item.id || `ad-${Date.now()}-${idx}`,
+      active: item.active !== false,
+      type: item.type || 'banner',
+      title: item.title || '',
+      subtitle: item.subtitle || '',
+      mediaUrl: item.mediaUrl || '',
+      clickUrl: item.clickUrl || '',
+      ctaText: item.ctaText || 'বিস্তারিত দেখুন'
+    }));
+  } else {
+    adPlaylist = [];
+  }
+  editingAdId = null;
+  renderAdPlaylist();
   updateAdPreview();
 }
 
@@ -1485,6 +1512,8 @@ function collectAdConfig() {
   const heightPx = $('ad-height-px') ? Number($('ad-height-px').value) : 150;
   const titleSize = $('ad-title-size') ? Number($('ad-title-size').value) : 18;
   const subtitleSize = $('ad-subtitle-size') ? Number($('ad-subtitle-size').value) : 13;
+  const slideIntervalSec = $('ad-interval') ? Number($('ad-interval').value) : 5;
+  const transitionStyle = $('ad-transition') ? $('ad-transition').value : 'slide';
   return {
     enabled: $('ad-enabled') ? $('ad-enabled').checked : false,
     type: $('ad-type') ? $('ad-type').value : 'banner',
@@ -1494,6 +1523,9 @@ function collectAdConfig() {
     titleSize,
     subtitleSize,
     animation: $('ad-animation') ? $('ad-animation').value : 'pulse-glow',
+    transitionStyle,
+    slideIntervalSec,
+    ads: adPlaylist,
     title: $('ad-title') ? $('ad-title').value.trim() : '',
     subtitle: $('ad-subtitle') ? $('ad-subtitle').value.trim() : '',
     mediaUrl: $('ad-media-url') ? $('ad-media-url').value.trim() : '',
@@ -1503,6 +1535,147 @@ function collectAdConfig() {
     muted: $('ad-muted') ? $('ad-muted').checked : true,
     updatedAt: new Date().toISOString()
   };
+}
+
+function addOrUpdateAdItem() {
+  const type = $('ad-type') ? $('ad-type').value : 'banner';
+  const title = $('ad-title') ? $('ad-title').value.trim() : '';
+  const subtitle = $('ad-subtitle') ? $('ad-subtitle').value.trim() : '';
+  const mediaUrl = $('ad-media-url') ? $('ad-media-url').value.trim() : '';
+  const clickUrl = $('ad-click-url') ? $('ad-click-url').value.trim() : '';
+  const ctaText = $('ad-cta-text') ? $('ad-cta-text').value.trim() : 'বিস্তারিত দেখুন';
+
+  if (type !== 'promo' && !mediaUrl && !title) {
+    showToast('অনুগ্রহ করে ব্যানার ছবি/ভিডিও লিংক অথবা শিরোনাম দিন।', 'error');
+    return;
+  }
+  if (type === 'promo' && !title) {
+    showToast('প্রোমো ব্যানারের জন্য শিরোনাম (Title) লিখুন।', 'error');
+    return;
+  }
+
+  if (editingAdId) {
+    adPlaylist = adPlaylist.map(it => it.id === editingAdId ? { ...it, type, title, subtitle, mediaUrl, clickUrl, ctaText } : it);
+    editingAdId = null;
+    showToast('অ্যাড আপডেট হয়েছে! লাইভ করতে "Save & Publish All Ads Live" ক্লিক করুন।', 'success');
+  } else {
+    if (adPlaylist.length >= 20) {
+      showToast('সর্বোচ্চ ২০টি অ্যাড একসাথে রাখা যাবে।', 'error');
+      return;
+    }
+    adPlaylist.push({
+      id: `ad-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      active: true,
+      type,
+      title,
+      subtitle,
+      mediaUrl,
+      clickUrl,
+      ctaText: ctaText || 'বিস্তারিত দেখুন'
+    });
+    if ($('ad-enabled')) $('ad-enabled').checked = true;
+    showToast(`নতুন অ্যাড লিস্টে যুক্ত হয়েছে (মোট ${adPlaylist.length}টি)!`, 'success');
+  }
+
+  // Clear editor inputs for quick addition of the next ad
+  if ($('ad-title')) $('ad-title').value = '';
+  if ($('ad-subtitle')) $('ad-subtitle').value = '';
+  if ($('ad-media-url')) $('ad-media-url').value = '';
+  if ($('ad-click-url')) $('ad-click-url').value = '';
+  if ($('ad-add-item-btn')) $('ad-add-item-btn').textContent = '➕ লিস্টে নতুন অ্যাড যুক্ত করুন';
+  if ($('ad-cancel-edit-btn')) $('ad-cancel-edit-btn').style.display = 'none';
+
+  renderAdPlaylist();
+  updateAdPreview();
+}
+
+function editAdItem(id) {
+  const item = adPlaylist.find(x => x.id === id);
+  if (!item) return;
+  editingAdId = id;
+  if ($('ad-type')) $('ad-type').value = item.type || 'banner';
+  if ($('ad-title')) $('ad-title').value = item.title || '';
+  if ($('ad-subtitle')) $('ad-subtitle').value = item.subtitle || '';
+  if ($('ad-media-url')) $('ad-media-url').value = item.mediaUrl || '';
+  if ($('ad-click-url')) $('ad-click-url').value = item.clickUrl || '';
+  if ($('ad-cta-text')) $('ad-cta-text').value = item.ctaText || 'বিস্তারিত দেখুন';
+  if ($('ad-add-item-btn')) $('ad-add-item-btn').textContent = '💾 সিলেক্টেড অ্যাড আপডেট করুন';
+  if ($('ad-cancel-edit-btn')) $('ad-cancel-edit-btn').style.display = 'inline-flex';
+  updateAdPreview();
+}
+
+function cancelAdItemEdit() {
+  editingAdId = null;
+  if ($('ad-title')) $('ad-title').value = '';
+  if ($('ad-subtitle')) $('ad-subtitle').value = '';
+  if ($('ad-media-url')) $('ad-media-url').value = '';
+  if ($('ad-click-url')) $('ad-click-url').value = '';
+  if ($('ad-add-item-btn')) $('ad-add-item-btn').textContent = '➕ লিস্টে নতুন অ্যাড যুক্ত করুন';
+  if ($('ad-cancel-edit-btn')) $('ad-cancel-edit-btn').style.display = 'none';
+  updateAdPreview();
+}
+
+function toggleAdItemActive(id) {
+  adPlaylist = adPlaylist.map(it => it.id === id ? { ...it, active: !it.active } : it);
+  renderAdPlaylist();
+  updateAdPreview();
+}
+
+function moveAdItem(id, dir) {
+  const idx = adPlaylist.findIndex(x => x.id === id);
+  if (idx === -1) return;
+  const target = idx + dir;
+  if (target < 0 || target >= adPlaylist.length) return;
+  const copy = [...adPlaylist];
+  const [moved] = copy.splice(idx, 1);
+  copy.splice(target, 0, moved);
+  adPlaylist = copy;
+  renderAdPlaylist();
+  updateAdPreview();
+}
+
+function deleteAdItem(id) {
+  adPlaylist = adPlaylist.filter(x => x.id !== id);
+  if (editingAdId === id) cancelAdItemEdit();
+  renderAdPlaylist();
+  updateAdPreview();
+}
+
+function renderAdPlaylist() {
+  const listEl = $('ad-items-list');
+  const countEl = $('ad-items-count');
+  if (countEl) countEl.textContent = String(adPlaylist.length);
+  if (!listEl) return;
+
+  if (adPlaylist.length === 0) {
+    listEl.innerHTML = '<div style="padding:10px 14px; border-radius:10px; background:rgba(15,23,42,0.5); border:1px dashed rgba(148,163,184,0.25); color:#94a3b8; font-size:12.5px;">এখনো কোনো অ্যাড লিস্টে যুক্ত করা হয়নি। উপরে ছবি/ভিডিও/শিরোনাম দিয়ে <strong>"➕ লিস্টে নতুন অ্যাড যুক্ত করুন"</strong> বাটনে ক্লিক করে একাধিক অ্যাড যোগ করুন।</div>';
+    return;
+  }
+
+  listEl.innerHTML = adPlaylist.map((item, i) => {
+    const typeLabel = item.type === 'video' ? '🎬 Video' : item.type === 'promo' ? '✨ Promo' : '🖼️ Banner';
+    const thumb = item.type === 'banner' && item.mediaUrl
+      ? `<img src="${escapeHtml(item.mediaUrl)}" style="width:64px; height:38px; object-fit:cover; border-radius:6px; border:1px solid rgba(255,255,255,0.12);" />`
+      : `<div style="width:64px; height:38px; border-radius:6px; background:linear-gradient(135deg,#1d4ed8,#7c3aed); display:grid; place-items:center; font-size:11px; color:#fff; font-weight:700;">${item.type === 'video' ? 'VIDEO' : 'PROMO'}</div>`;
+    return `
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:8px 12px; border-radius:10px; background:${item.active ? 'rgba(15,23,42,0.82)' : 'rgba(15,23,42,0.35)'}; border:1px solid ${item.active ? 'rgba(56,189,248,0.35)' : 'rgba(148,163,184,0.2)'}; opacity:${item.active ? '1' : '0.6'};">
+        <div style="display:flex; align-items:center; gap:10px; min-width:200px; flex:1;">
+          <span style="font-size:12px; font-weight:800; color:#38bdf8; min-width:22px;">#${i + 1}</span>
+          ${thumb}
+          <div style="min-width:0;">
+            <div style="font-size:13px; font-weight:700; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:300px;">${escapeHtml(item.title || item.mediaUrl || 'Untitled Ad')}</div>
+            <div style="font-size:11px; color:#94a3b8;">${typeLabel}${item.clickUrl ? ' • 🔗 Link Active' : ''}</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="staff-pw-btn" onclick="moveAdItem('${item.id}', -1)" title="উপরে নিন">▲</button>
+          <button type="button" class="staff-pw-btn" onclick="moveAdItem('${item.id}', 1)" title="নিচে নিন">▼</button>
+          <button type="button" class="staff-pw-btn" onclick="toggleAdItemActive('${item.id}')">${item.active ? '✅ ON' : '⏸️ OFF'}</button>
+          <button type="button" class="staff-pw-btn" onclick="editAdItem('${item.id}')">✏️ Edit</button>
+          <button type="button" class="staff-pw-btn" style="color:#ef4444;" onclick="deleteAdItem('${item.id}')">🗑️</button>
+        </div>
+      </div>`;
+  }).join('');
 }
 
 function extractYtIdForAd(url) {
@@ -1527,62 +1700,86 @@ function updateAdPreview() {
   if ($('ad-height-px-val')) $('ad-height-px-val').textContent = `${cfg.heightPx}px`;
   if ($('ad-title-size-val')) $('ad-title-size-val').textContent = `${cfg.titleSize}px`;
   if ($('ad-subtitle-size-val')) $('ad-subtitle-size-val').textContent = `${cfg.subtitleSize}px`;
+  if ($('ad-interval-val')) $('ad-interval-val').textContent = `${cfg.slideIntervalSec}s`;
   if (!box) return;
 
-  const hPx = `${cfg.heightPx}px`;
-  const wPct = `${cfg.widthPercent}%`;
-  const animCls = cfg.animation && cfg.animation !== 'none' ? `ad-anim-${cfg.animation}` : '';
+  if (adPreviewTimer) {
+    clearInterval(adPreviewTimer);
+    adPreviewTimer = null;
+  }
 
   if (!cfg.enabled) {
     box.innerHTML = '<span style="color:#64748b;">⏸️ বিজ্ঞাপন বর্তমানে বন্ধ (OFF) আছে। চালু করতে উপরের সুইচ ON করুন।</span>';
     return;
   }
 
-  if (cfg.type === 'banner' && cfg.mediaUrl) {
-    box.innerHTML = `
-      <div class="ad-preview-stage ${animCls}" style="position:relative; width:${wPct}; margin:0 auto; height:${hPx}; border-radius:12px; overflow:hidden; background:#0f172a;">
-        <img src="${escapeHtml(cfg.mediaUrl)}" alt="Ad Banner" style="width:100%; height:100%; object-fit:cover; display:block;" />
-        <span style="position:absolute; top:8px; left:10px; background:rgba(0,0,0,0.68); color:#38bdf8; font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px;">AD • SPONSORED</span>
-        ${(cfg.title || cfg.subtitle || cfg.clickUrl) ? `
-          <div style="position:absolute; inset:auto 0 0 0; padding:10px 14px; background:linear-gradient(transparent, rgba(2,6,23,0.9)); display:flex; align-items:center; justify-content:space-between; gap:10px;">
-            <div class="${cfg.animation === 'marquee-text' ? 'ad-marquee-text' : ''}" style="min-width:0; flex:1;">
-              ${cfg.title ? `<div style="color:#fff; font-weight:800; font-size:${cfg.titleSize}px; line-height:1.25;">${escapeHtml(cfg.title)}</div>` : ''}
-              ${cfg.subtitle ? `<div style="color:#cbd5e1; font-size:${cfg.subtitleSize}px; margin-top:2px;">${escapeHtml(cfg.subtitle)}</div>` : ''}
+  const activeItems = adPlaylist.filter(x => x.active);
+  const itemsToPreview = activeItems.length > 0 ? activeItems : [{
+    type: cfg.type,
+    title: cfg.title,
+    subtitle: cfg.subtitle,
+    mediaUrl: cfg.mediaUrl,
+    clickUrl: cfg.clickUrl,
+    ctaText: cfg.ctaText
+  }];
+
+  const renderSinglePreview = () => {
+    const idx = adPreviewSlideIdx % itemsToPreview.length;
+    const item = itemsToPreview[idx];
+    const hPx = `${cfg.heightPx}px`;
+    const wPct = `${cfg.widthPercent}%`;
+    const animCls = cfg.animation && cfg.animation !== 'none' ? `ad-anim-${cfg.animation}` : '';
+    const transCls = `ad-trans-${cfg.transitionStyle || 'slide'}`;
+    const counterBadge = itemsToPreview.length > 1
+      ? `<span style="position:absolute; top:8px; right:10px; background:rgba(0,0,0,0.72); color:#f8fafc; font-size:10px; font-weight:700; padding:3px 8px; border-radius:999px; z-index:20;">${idx + 1} / ${itemsToPreview.length}</span>`
+      : '';
+
+    if (item.type === 'banner' && item.mediaUrl) {
+      box.innerHTML = `
+        <div class="ad-preview-stage ${animCls} ${transCls}" style="position:relative; width:${wPct}; margin:0 auto; height:${hPx}; border-radius:12px; overflow:hidden; background:#0f172a;">
+          <img src="${escapeHtml(item.mediaUrl)}" alt="Ad Banner" style="width:100%; height:100%; object-fit:cover; display:block;" />
+          <span style="position:absolute; top:8px; left:10px; background:rgba(0,0,0,0.68); color:#38bdf8; font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px;">AD • SPONSORED</span>
+          ${counterBadge}
+          ${(item.title || item.subtitle || item.clickUrl) ? `
+            <div style="position:absolute; inset:auto 0 0 0; padding:10px 14px; background:linear-gradient(transparent, rgba(2,6,23,0.9)); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <div class="${cfg.animation === 'marquee-text' ? 'ad-marquee-text' : ''}" style="min-width:0; flex:1;">
+                ${item.title ? `<div style="color:#fff; font-weight:800; font-size:${cfg.titleSize}px; line-height:1.25;">${escapeHtml(item.title)}</div>` : ''}
+                ${item.subtitle ? `<div style="color:#cbd5e1; font-size:${cfg.subtitleSize}px; margin-top:2px;">${escapeHtml(item.subtitle)}</div>` : ''}
+              </div>
+              ${item.clickUrl ? `<span style="background:#2563eb; color:#fff; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:700; white-space:nowrap;">${escapeHtml(item.ctaText || 'বিস্তারিত')}</span>` : ''}
             </div>
-            ${cfg.clickUrl ? `<span style="background:#2563eb; color:#fff; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:700; white-space:nowrap;">${escapeHtml(cfg.ctaText || 'বিস্তারিত')}</span>` : ''}
-          </div>
-        ` : ''}
-      </div>`;
-    return;
-  }
-
-  if (cfg.type === 'video' && cfg.mediaUrl) {
-    const ytId = extractYtIdForAd(cfg.mediaUrl);
-    if (ytId) {
-      box.innerHTML = `
-        <div class="ad-preview-stage ${animCls}" style="position:relative; width:${wPct}; margin:0 auto; height:${hPx}; border-radius:12px; overflow:hidden; background:#000;">
-          <iframe src="https://www.youtube.com/embed/${ytId}?autoplay=0&mute=1&rel=0" style="width:100%; height:100%; border:none;" allowfullscreen></iframe>
-          <span style="position:absolute; top:8px; left:10px; background:rgba(0,0,0,0.72); color:#34d399; font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px;">VIDEO AD</span>
+          ` : ''}
         </div>`;
-    } else {
-      box.innerHTML = `
-        <div class="ad-preview-stage ${animCls}" style="position:relative; width:${wPct}; margin:0 auto; height:${hPx}; border-radius:12px; overflow:hidden; background:#000;">
-          <video src="${escapeHtml(cfg.mediaUrl)}" muted controls playsinline style="width:100%; height:100%; object-fit:cover;"></video>
-          <span style="position:absolute; top:8px; left:10px; background:rgba(0,0,0,0.72); color:#34d399; font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px;">VIDEO AD</span>
-        </div>`;
+      return;
     }
-    return;
-  }
 
-  box.innerHTML = `
-    <div class="ad-preview-stage ${animCls}" style="width:${wPct}; margin:0 auto; min-height:${hPx}; border-radius:12px; padding:16px 20px; background:linear-gradient(135deg, #1d4ed8, #7c3aed, #db2777); display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; overflow:hidden; position:relative;">
-      <div class="${cfg.animation === 'marquee-text' ? 'ad-marquee-text' : ''}" style="min-width:0; flex:1;">
-        <span style="background:rgba(255,255,255,0.2); color:#fff; font-size:10px; font-weight:800; padding:2px 8px; border-radius:999px;">SPONSORED</span>
-        <div style="color:#fff; font-size:${cfg.titleSize}px; font-weight:800; margin-top:6px; line-height:1.25;">${escapeHtml(cfg.title || 'আপনার বিজ্ঞাপনের শিরোনাম এখানে দেখাবে')}</div>
-        ${cfg.subtitle ? `<div style="color:#e2e8f0; font-size:${cfg.subtitleSize}px; margin-top:3px;">${escapeHtml(cfg.subtitle)}</div>` : ''}
-      </div>
-      <span style="background:#ffffff; color:#1e1b4b; padding:9px 16px; border-radius:10px; font-size:13px; font-weight:800; white-space:nowrap;">${escapeHtml(cfg.ctaText || 'বিস্তারিত দেখুন')} ↗</span>
-    </div>`;
+    if (item.type === 'video' && item.mediaUrl) {
+      const ytId = extractYtIdForAd(item.mediaUrl);
+      box.innerHTML = ytId
+        ? `<div class="ad-preview-stage ${animCls} ${transCls}" style="position:relative; width:${wPct}; margin:0 auto; height:${hPx}; border-radius:12px; overflow:hidden; background:#000;"><iframe src="https://www.youtube.com/embed/${ytId}?autoplay=0&mute=1&rel=0" style="width:100%; height:100%; border:none;" allowfullscreen></iframe><span style="position:absolute; top:8px; left:10px; background:rgba(0,0,0,0.72); color:#34d399; font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px;">VIDEO AD</span>${counterBadge}</div>`
+        : `<div class="ad-preview-stage ${animCls} ${transCls}" style="position:relative; width:${wPct}; margin:0 auto; height:${hPx}; border-radius:12px; overflow:hidden; background:#000;"><video src="${escapeHtml(item.mediaUrl)}" muted controls playsinline style="width:100%; height:100%; object-fit:cover;"></video><span style="position:absolute; top:8px; left:10px; background:rgba(0,0,0,0.72); color:#34d399; font-size:10px; font-weight:800; padding:3px 8px; border-radius:999px;">VIDEO AD</span>${counterBadge}</div>`;
+      return;
+    }
+
+    box.innerHTML = `
+      <div class="ad-preview-stage ${animCls} ${transCls}" style="width:${wPct}; margin:0 auto; min-height:${hPx}; border-radius:12px; padding:16px 20px; background:linear-gradient(135deg, #1d4ed8, #7c3aed, #db2777); display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; overflow:hidden; position:relative;">
+        ${counterBadge}
+        <div class="${cfg.animation === 'marquee-text' ? 'ad-marquee-text' : ''}" style="min-width:0; flex:1;">
+          <span style="background:rgba(255,255,255,0.2); color:#fff; font-size:10px; font-weight:800; padding:2px 8px; border-radius:999px;">SPONSORED</span>
+          <div style="color:#fff; font-size:${cfg.titleSize}px; font-weight:800; margin-top:6px; line-height:1.25;">${escapeHtml(item.title || 'আপনার বিজ্ঞাপনের শিরোনাম এখানে দেখাবে')}</div>
+          ${item.subtitle ? `<div style="color:#e2e8f0; font-size:${cfg.subtitleSize}px; margin-top:3px;">${escapeHtml(item.subtitle)}</div>` : ''}
+        </div>
+        <span style="background:#ffffff; color:#1e1b4b; padding:9px 16px; border-radius:10px; font-size:13px; font-weight:800; white-space:nowrap;">${escapeHtml(item.ctaText || 'বিস্তারিত দেখুন')} ↗</span>
+      </div>`;
+  };
+
+  renderSinglePreview();
+  if (itemsToPreview.length > 1) {
+    adPreviewTimer = setInterval(() => {
+      adPreviewSlideIdx = (adPreviewSlideIdx + 1) % itemsToPreview.length;
+      renderSinglePreview();
+    }, Math.max(3, cfg.slideIntervalSec || 5) * 1000);
+  }
 }
 
 function handleAdImageUpload(event) {

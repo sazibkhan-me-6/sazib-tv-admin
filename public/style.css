@@ -1732,3 +1732,24 @@ body.admin-locked main {
   margin-right: 24px;
   animation: adMarqueeScroll 12s linear infinite;
 }
+
+@keyframes adTransSlideIn {
+  from { opacity: 0; transform: translateX(48px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes adTransFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes adTransZoomIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes adTransFlipIn {
+  from { opacity: 0; transform: perspective(900px) rotateX(18deg); }
+  to { opacity: 1; transform: perspective(900px) rotateX(0deg); }
+}
+.ad-trans-slide { animation: adTransSlideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.ad-trans-fade { animation: adTransFadeIn 0.55s ease; }
+.ad-trans-zoom { animation: adTransZoomIn 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+.ad-trans-flip { animation: adTransFlipIn 0.55s ease-out; }
