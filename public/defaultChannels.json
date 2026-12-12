@@ -110,7 +110,7 @@
   {
     "id": "bd-4-dbcnews",
     "name": "DBC News",
-    "url": "https://iptv-proxy.ahmed-bd-org.workers.dev/dbc-news/index.m3u8",
+    "url": "https://drk6xq0vhn.gpcdn.net/hls/dbc_news.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/dbc-news.png",
@@ -170,7 +170,7 @@
   {
     "id": "bd-12-deeptotv",
     "name": "Deepto TV",
-    "url": "https://byphdgllyk.gpcdn.net/hls/deeptotv/index.m3u8",
+    "url": "https://nkafmbewiff.gpcdn.net/tile_6/master.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/deepto-tv.png",
@@ -210,7 +210,7 @@
   {
     "id": "bd-16-banglavision",
     "name": "Bangla Vision",
-    "url": "https://tvsen5.aynaott.com/banglavision/index.m3u8",
+    "url": "https://drk6xq0vhn.gpcdn.net/hls/bangla_vision.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/banglavision.png",
@@ -230,7 +230,7 @@
   {
     "id": "bd-18-atnnews",
     "name": "ATN News",
-    "url": "https://iptv-proxy.ahmed-bd-org.workers.dev/atn-news/index.m3u8",
+    "url": "https://tvsen6.aynaott.com/da6WMXAksrtyhsysry/index.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/atn-news-e0442addb4.png",
@@ -250,7 +250,7 @@
   {
     "id": "bd-20-ekusheytv",
     "name": "Ekushey TV",
-    "url": "https://ekusheyserver.com/etvlivesn.m3u8",
+    "url": "https://drk6xq0vhn.gpcdn.net/hls/ekushey_tv.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/ekushey-tv-d9479035b4.png",
@@ -280,7 +280,7 @@
   {
     "id": "bd-23-ekhontv",
     "name": "Ekhon TV",
-    "url": "https://tvsen6.aynaott.com/fbgZV3X17hwWcyfZ4pdb/index.m3u8",
+    "url": "https://tvsen6.aynaott.com/fbgZdfyjudjdj/index.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/ekhon-tv.png",
@@ -430,7 +430,7 @@
   {
     "id": "bd-41-channel52",
     "name": "Channel 52",
-    "url": "http://str24.l9574.com/503.stream/tracks-v1a1/mono.m3u8",
+    "url": "https://sazib-tv.vercel.app/api/stream?url=http%3A%2F%2Fstr24.l9574.com%2F503.stream%2Ftracks-v1a1%2Fmono.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/channel-52.png",
@@ -560,7 +560,7 @@
   {
     "id": "bd-56-news24",
     "name": "News 24",
-    "url": "https://amg13643-amg13643c1-amgplt0016.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg13643-amg13643c1-amgplt0016/playlist.m3u8",
+    "url": "https://tvsen6.aynaott.com/dsrhshRnsfmjsfj/index.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/news-24.png",
@@ -590,7 +590,7 @@
   {
     "id": "bd-59-probashitv",
     "name": "Probashi TV",
-    "url": "http://158.69.24.53:8080/probashi_tv/index.m3u8",
+    "url": "https://sazib-tv.vercel.app/api/stream?url=http%3A%2F%2F158.69.24.53%3A8080%2Fprobashi_tv%2Ftracks-v1a1%2Fmono.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/probashi-tv.png",
@@ -710,7 +710,7 @@
   {
     "id": "in-0-colorsbangla",
     "name": "Colors Bangla",
-    "url": "https://catchup.yuppcdn.net/amazonv2/36/preview/colorsbanglahd/master/chunklist.m3u8",
+    "url": "https://yupptvcatchupire.yuppcdn.net/preview/colorsbanglahd/800.m3u8",
     "category": "Indian TV",
     "group": "Indian TV",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/colors-bangla-hd.png",
