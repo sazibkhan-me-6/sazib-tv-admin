@@ -415,6 +415,7 @@ function renderCustomers() {
               <small style="color:#64748b; display:block;">${c.email ? esc(c.email) : 'No email'}</small>
               ${c.address ? `<small style="color:#475569; display:block; font-size:11px;">📍 ${esc(c.address)}</small>` : ''}
               ${c.nid ? `<small style="color:#0369a1; display:block; font-size:11px; font-family:monospace;">🪪 NID: ${esc(c.nid)}</small>` : ''}
+              ${c.platform ? `<span style="display:inline-block; margin-top:3px; margin-right:4px; font-size:10px; font-weight:700; padding:2px 7px; border-radius:999px; background:${c.platform.includes('Android') ? '#dcfce7' : c.platform.includes('PC') ? '#dbeafe' : '#f1f5f9'}; color:${c.platform.includes('Android') ? '#15803d' : c.platform.includes('PC') ? '#1d4ed8' : '#475569'};">${c.platform.includes('Android') ? '📱 ' : c.platform.includes('PC') ? '💻 ' : '🌐 '}${esc(c.platform)}</span>` : ''}
               ${c.agentName ? `<span class="role-badge role-agent" style="margin-top:3px; font-size:10px; padding:2px 7px;">🤝 Agent: ${esc(c.agentName)}</span>` : ''}
             </div>
           </div>
@@ -2545,8 +2546,9 @@ async function syncLiveSignupsFromMainSite(silent = true) {
             expiresAt: item.expiresAt || new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0],
             deviceLimit: item.deviceLimit || 2,
             activeDevices: item.activeDevices || 1,
+            platform: item.platform || '',
             createdAt: item.createdAt || new Date().toISOString().split('T')[0],
-            notes: item.notes || 'Signed up via sazib-tv.vercel.app'
+            notes: item.notes || (item.platform ? `Signed up via ${item.platform}` : 'Signed up via sazib-tv.vercel.app')
           });
           addedCount++;
         }
