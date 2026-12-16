@@ -1130,7 +1130,7 @@ function copyPlayerUrl() {
 
 async function syncWithTvApp() {
   if (!requirePermission('sync')) return;
-  showToast('Syncing with Sazib TV...', 'info');
+  showToast('Syncing with TOFUN...', 'info');
 
   if (isServerMode) {
     try {
@@ -1141,7 +1141,7 @@ async function syncWithTvApp() {
       });
       const data = await res.json();
       if (res.ok) {
-        showToast(data.message || 'Synced with Sazib TV successfully!', 'success');
+        showToast(data.message || 'Synced with TOFUN successfully!', 'success');
       } else {
         showToast(`Sync failed: ${data.error}`, 'error');
       }

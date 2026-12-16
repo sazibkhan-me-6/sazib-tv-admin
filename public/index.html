@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Sazib TV Internal Channel & Subscription Management Dashboard">
-  <title>Sazib TV - Admin Control Center</title>
+  <meta name="description" content="TOFUN Internal Channel & Subscription Management Dashboard">
+  <title>TOFUN - Admin Control Center</title>
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
   <!-- HLS.js for Live Stream Preview & Testing -->
@@ -16,9 +16,9 @@
   <div id="admin-login-screen" class="admin-login-overlay">
     <div class="admin-login-card">
       <div class="admin-login-brand">
-        <img src="logo.png" alt="Sazib TV" onerror="this.style.display='none'">
+        <img src="logo.png" alt="TOFUN" onerror="this.style.display='none'">
         <div>
-          <h2>SAZIB TV ADMIN</h2>
+          <h2>TOFUN ADMIN</h2>
           <small>SECURE CONTROL CENTER</small>
         </div>
       </div>
@@ -54,9 +54,9 @@
   <aside class="side">
     <div class="brand">
       <div class="brand-header">
-        <img src="logo.png" alt="Sazib TV" class="brand-logo" onerror="this.style.display='none'">
+        <img src="logo.png" alt="TOFUN" class="brand-logo" onerror="this.style.display='none'">
         <div>
-          <span class="brand-title">SAZIB TV</span>
+          <span class="brand-title">TOFUN</span>
           <small class="brand-sub">CONTROL CENTER</small>
         </div>
       </div>
@@ -105,7 +105,7 @@
         <span class="status-dot"></span>
         <span id="backend-status-text">Checking backend...</span>
       </div>
-      <small>Version 2.0 &bull; Sazib TV</small>
+      <small>Version 2.0 &bull; TOFUN</small>
     </div>
   </aside>
 
@@ -122,9 +122,9 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
           Customer Portal ↗
         </a>
-        <button class="btn btn-sync" onclick="syncWithTvApp()" title="Sync channels to local Sazib TV source">
+        <button class="btn btn-sync" onclick="syncWithTvApp()" title="Sync channels to local TOFUN source">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-          Sync to Sazib TV
+          Sync to TOFUN
         </button>
         <a class="visit" href="https://sazib-tv.vercel.app/" target="_blank" rel="noopener">
           View TV Site ↗
@@ -148,7 +148,7 @@
         <div class="stat-info">
           <small>Active Channels</small>
           <strong id="enabled">0</strong>
-          <span>Live on Sazib TV</span>
+          <span>Live on TOFUN</span>
         </div>
       </article>
 
@@ -769,22 +769,22 @@
       <div class="panelhead">
         <div>
           <h2>Sync, Backup & Restore</h2>
-          <p>Export channels for Sazib TV, restore backups, or sync with 1 click.</p>
+          <p>Export channels for TOFUN, restore backups, or sync with 1 click.</p>
         </div>
       </div>
       
       <div class="sync-grid">
         <div class="sync-card">
           <div class="sync-icon">⚡</div>
-          <h3>1-Click Sync to Sazib TV</h3>
-          <p>Directly updates <code>defaultChannels.json</code> inside the local Sazib TV project folder so changes are immediately ready to build/deploy.</p>
-          <button class="primary" onclick="syncWithTvApp()">⚡ Sync to Sazib TV Now</button>
+          <h3>1-Click Sync to TOFUN</h3>
+          <p>Directly updates <code>defaultChannels.json</code> inside the local TOFUN project folder so changes are immediately ready to build/deploy.</p>
+          <button class="primary" onclick="syncWithTvApp()">⚡ Sync to TOFUN Now</button>
         </div>
 
         <div class="sync-card">
           <div class="sync-icon">📥</div>
           <h3>Export defaultChannels.json</h3>
-          <p>Download the production-ready JSON file formatted specifically for Sazib TV web and Android TV apps.</p>
+          <p>Download the production-ready JSON file formatted specifically for TOFUN web, PC and Android TV apps.</p>
           <button class="btn btn-outline" onclick="downloadSazibTvJson()">Download JSON</button>
         </div>
 
@@ -799,7 +799,7 @@
         <div class="sync-card danger-card">
           <div class="sync-icon">🔄</div>
           <h3>Reset to Original Channels</h3>
-          <p>Restores the official 153 Sazib TV default channels (Bangladesh, Indian TV, Sports, etc.).</p>
+          <p>Restores the official TOFUN default channels (Bangladesh, Indian TV, Sports, etc.).</p>
           <button class="btn btn-danger" onclick="resetToDefaults()">Reset to Defaults</button>
         </div>
       </div>
@@ -818,7 +818,7 @@
           <a href="/customer.html" target="_blank">http://localhost:3000/customer.html ↗</a>
         </div>
         <div class="info-row">
-          <strong>Sazib TV App Target:</strong>
+          <strong>TOFUN App Target:</strong>
           <code>StreamBoxTV/streambox-android-tv/src/defaultChannels.json</code>
         </div>
         <div class="info-row">
@@ -827,7 +827,7 @@
         </div>
       </div>
       <p class="note">
-        Changes made here can be directly synced to your local Sazib TV code with the <strong>Sync to Sazib TV</strong> button, or exported as JSON. When you commit and push to Git or redeploy on Vercel/Netlify, your live site will reflect all changes!
+        Changes made here can be directly synced to your local TOFUN code with the <strong>Sync to TOFUN</strong> button, or exported as JSON. When you commit and push to Git or redeploy on Vercel/Netlify, your live site will reflect all changes!
       </p>
     </section>
   </main>
