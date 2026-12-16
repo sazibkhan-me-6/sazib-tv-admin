@@ -92,7 +92,7 @@ async function initApp() {
   if (Array.isArray(savedLocalCustomers) && savedLocalCustomers.length > 0) {
     customers = savedLocalCustomers.filter(c => !deletedIds.has(c.id));
     // Re-sync warm customer list to main site /api/customers on reload so customers never lose session
-    fetch('https://sazib-tv.vercel.app/api/customers', {
+    fetch('https://tofun-tv.vercel.app/api/customers', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'sync', customers })
@@ -274,7 +274,7 @@ async function persistCustomers(silent = false) {
 
   // Immediately sync updated customer list to main website (/api/customers) for live access control
   try {
-    fetch('https://sazib-tv.vercel.app/api/customers', {
+    fetch('https://tofun-tv.vercel.app/api/customers', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'sync', customers })
@@ -573,7 +573,7 @@ async function deleteCustomer(id) {
     customers = customers.filter(x => x.id !== id);
     // Immediately revoke customer on main website /api/customers
     try {
-      fetch('https://sazib-tv.vercel.app/api/customers', {
+      fetch('https://tofun-tv.vercel.app/api/customers', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'remove', id: c.id, phone: c.phone, email: c.email })
@@ -1457,7 +1457,7 @@ function escapeHtml(str) {
   return esc(str);
 }
 
-const LIVE_TV_ADS_API = 'https://sazib-tv.vercel.app/api/ads';
+const LIVE_TV_ADS_API = 'https://tofun-tv.vercel.app/api/ads';
 
 function stepAdRange(id, delta) {
   const el = $(id);
@@ -1840,7 +1840,7 @@ async function saveAndPublishAd() {
   logAdminAction('AD_UPDATED', `Main TV Ad ${adCfg.enabled ? 'ENABLED' : 'DISABLED'} (${adCfg.type})`);
   if (statusEl) {
     statusEl.innerHTML = liveSynced
-      ? '✅ <strong>লাইভ হয়েছে!</strong> <code>sazib-tv.vercel.app</code>-এ এখনই দেখা যাবে।'
+      ? '✅ <strong>লাইভ হয়েছে!</strong> <code>tofun-tv.vercel.app</code>-এ এখনই দেখা যাবে।'
       : '✅ সেভ হয়েছে! (সার্ভার কানেক্ট হলেই লাইভ হয়ে যাবে)';
   }
   showToast(adCfg.enabled ? '📢 মেইন টিভিতে বিজ্ঞাপন লাইভ হয়েছে!' : '⏸️ মেইন টিভির বিজ্ঞাপন বন্ধ করা হয়েছে।', 'success');
@@ -1910,14 +1910,14 @@ async function publishLiveToSazibTv() {
 
   if (token) {
     localStorage.setItem('sazibtv_gh_publish_token', token);
-    if (statusEl) statusEl.textContent = '⏳ Publishing live settings & channels to sazib-tv.vercel.app...';
-    showToast('Publishing live changes to sazib-tv.vercel.app...', 'info');
+    if (statusEl) statusEl.textContent = '⏳ Publishing live settings & channels to tofun-tv.vercel.app...';
+    showToast('Publishing live changes to tofun-tv.vercel.app...', 'info');
     try {
       await githubUpdateFile(token, 'public/site-control.json', adminSettings, 'chore(admin): live update site-control settings');
       await githubUpdateFile(token, 'public/channels.json', channels, `chore(admin): live update ${channels.length} channels`);
-      if (statusEl) statusEl.innerHTML = '✅ <strong>Published Live!</strong> <code>sazib-tv.vercel.app</code> will reflect changes within ~15 seconds.';
-      logAdminAction('LIVE_PUBLISH', `Published ${channels.length} channels & site controls to sazib-tv.vercel.app`);
-      showToast('Published live to sazib-tv.vercel.app!', 'success');
+      if (statusEl) statusEl.innerHTML = '✅ <strong>Published Live!</strong> <code>tofun-tv.vercel.app</code> will reflect changes within ~15 seconds.';
+      logAdminAction('LIVE_PUBLISH', `Published ${channels.length} channels & site controls to tofun-tv.vercel.app`);
+      showToast('Published live to tofun-tv.vercel.app!', 'success');
       return;
     } catch (err) {
       if (statusEl) statusEl.textContent = `❌ Publish failed: ${err.message}`;
@@ -1933,7 +1933,7 @@ async function publishLiveToSazibTv() {
   }
 
   if (statusEl) statusEl.textContent = 'ℹ️ Enter a GitHub token above to push live from Vercel, or run locally.';
-  showToast('Paste your GitHub token in Live Publish to push changes directly to sazib-tv.vercel.app', 'info');
+  showToast('Paste your GitHub token in Live Publish to push changes directly to tofun-tv.vercel.app', 'info');
 }
 
 async function saveAdminSettings(showSuccessToast = false) {
@@ -2508,11 +2508,11 @@ function initAdminControl() {
   renderAuditLogs();
 }
 
-// Auto-Sync New Customer Signups from Main Sazib TV Site (https://sazib-tv.vercel.app/api/customers)
+// Auto-Sync New Customer Signups from Main Sazib TV Site (https://tofun-tv.vercel.app/api/customers)
 async function syncLiveSignupsFromMainSite(silent = true) {
   let addedCount = 0;
   const sources = [
-    `https://sazib-tv.vercel.app/api/customers?t=${Date.now()}`,
+    `https://tofun-tv.vercel.app/api/customers?t=${Date.now()}`,
     `/customers.json?t=${Date.now()}`
   ];
 
@@ -2548,7 +2548,7 @@ async function syncLiveSignupsFromMainSite(silent = true) {
             activeDevices: item.activeDevices || 1,
             platform: item.platform || '',
             createdAt: item.createdAt || new Date().toISOString().split('T')[0],
-            notes: item.notes || (item.platform ? `Signed up via ${item.platform}` : 'Signed up via sazib-tv.vercel.app')
+            notes: item.notes || (item.platform ? `Signed up via ${item.platform}` : 'Signed up via tofun-tv.vercel.app')
           });
           addedCount++;
         }
@@ -2563,7 +2563,7 @@ async function syncLiveSignupsFromMainSite(silent = true) {
     const cfg = loadGoogleSheetConfig();
     if (cfg.scriptUrl) pushAllCustomersToGoogleSheet(true);
     if (typeof logAdminAction === 'function') {
-      logAdminAction('NEW_SIGNUP_SYNC', `Auto-synced ${addedCount} new customer(s) from sazib-tv.vercel.app`);
+      logAdminAction('NEW_SIGNUP_SYNC', `Auto-synced ${addedCount} new customer(s) from tofun-tv.vercel.app`);
     }
     showToast(`🎉 ${addedCount} new customer signup(s) synced automatically!`, 'success');
   } else if (!silent) {

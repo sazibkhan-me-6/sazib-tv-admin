@@ -64,21 +64,24 @@ body {
 }
 
 .brand-logo {
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   object-fit: contain;
-  background: #1e293b;
-  padding: 4px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  background: transparent;
+  padding: 0;
+  box-shadow: 0 4px 14px rgba(255, 42, 133, 0.35);
 }
 
 .brand-title {
   display: block;
-  font-weight: 800;
-  font-size: 19px;
-  letter-spacing: 1px;
-  color: #ffffff;
+  font-weight: 900;
+  font-size: 22px;
+  letter-spacing: 2px;
+  background: linear-gradient(90deg, #ff2a85 0%, #ff8a00 32%, #fde047 58%, #00f5d4 82%, #60a5fa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .brand-sub {
@@ -1250,19 +1253,24 @@ td.url {
 }
 
 .admin-login-brand img {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: #1e293b;
-  padding: 4px;
+  width: 50px;
+  height: 50px;
+  border-radius: 13px;
+  background: transparent;
+  padding: 0;
   object-fit: contain;
+  box-shadow: 0 4px 16px rgba(255, 42, 133, 0.35);
 }
 
 .admin-login-brand h2 {
   margin: 0;
-  color: #ffffff;
-  font-size: 20px;
-  letter-spacing: 0.8px;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  background: linear-gradient(90deg, #ff2a85 0%, #ff8a00 32%, #fde047 58%, #00f5d4 82%, #60a5fa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .admin-login-brand small {

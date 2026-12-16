@@ -9,7 +9,7 @@
   "paymentNumber": "01614703406 (Nagod/Bkash)",
   "googleSheetUrl": "",
   "googleScriptUrl": "",
-  "adminPanelUrl": "https://sazib-tv-admin.vercel.app/",
+  "adminPanelUrl": "https://tofun-admin.vercel.app/",
   "advertising": {
     "enabled": false,
     "type": "banner",

@@ -126,7 +126,7 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
           Sync to TOFUN
         </button>
-        <a class="visit" href="https://sazib-tv.vercel.app/" target="_blank" rel="noopener">
+        <a class="visit" href="https://tofun-tv.vercel.app/" target="_blank" rel="noopener">
           View TV Site ↗
         </a>
       </div>
@@ -271,7 +271,7 @@
           <p>Control customer accounts, subscriptions, activation codes, allowed categories, and IPTV M3U links.</p>
         </div>
         <div class="panel-buttons">
-          <button class="btn btn-outline" onclick="syncLiveSignupsFromMainSite(false)" title="Fetch new customer signups from sazib-tv.vercel.app">
+          <button class="btn btn-outline" onclick="syncLiveSignupsFromMainSite(false)" title="Fetch new customer signups from tofun-tv.vercel.app">
             🔄 Sync New Signups
           </button>
           <button class="primary" onclick="openCustomerModal()">
@@ -503,19 +503,19 @@
           </form>
         </div>
 
-        <!-- Live Cloud Publish to sazib-tv.vercel.app -->
+        <!-- Live Cloud Publish to tofun-tv.vercel.app -->
         <div class="ac-card">
-          <h3>🚀 Live Publish to sazib-tv.vercel.app</h3>
-          <p class="ac-desc">Push channel edits, Maintenance Mode, Announcements, and Streaming switches directly to <strong>sazib-tv.vercel.app</strong>.</p>
+          <h3>🚀 Live Publish to tofun-tv.vercel.app</h3>
+          <p class="ac-desc">Push channel edits, Maintenance Mode, Announcements, and Streaming switches directly to <strong>tofun-tv.vercel.app</strong>.</p>
           <div class="ac-input-group">
             <label>Cloud Publish Key (Stored locally in your browser only)</label>
             <input id="ctrl-gh-token" type="password" placeholder="Optional cloud sync key" onblur="saveGithubToken()">
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
             <button class="primary" onclick="publishLiveToSazibTv()">🚀 Publish Live Now</button>
-            <a class="btn btn-outline" href="https://sazib-tv.vercel.app/" target="_blank" style="text-decoration:none;">Open Live TV ↗</a>
+            <a class="btn btn-outline" href="https://tofun-tv.vercel.app/" target="_blank" style="text-decoration:none;">Open Live TV ↗</a>
           </div>
-          <small id="publish-live-status" style="display:block; margin-top:8px; color:#64748b; font-size:12px;">Connected target: <code>https://sazib-tv.vercel.app/</code></small>
+          <small id="publish-live-status" style="display:block; margin-top:8px; color:#64748b; font-size:12px;">Connected target: <code>https://tofun-tv.vercel.app/</code></small>
         </div>
       </div>
 
@@ -524,7 +524,7 @@
         <div class="ac-subhead">
           <div>
             <h3>📺 Main TV Advertising Control (ব্যানার ও ভিডিও বিজ্ঞাপন)</h3>
-            <p>মেইন টিভির (<code>sazib-tv.vercel.app</code>) একদম উপরে ব্যানার ছবি, ভিডিও (.mp4 / YouTube) অথবা প্রোমো অ্যাড চালু ও কন্ট্রোল করুন।</p>
+            <p>মেইন টিভির (<code>tofun-tv.vercel.app</code>) একদম উপরে ব্যানার ছবি, ভিডিও (.mp4 / YouTube) অথবা প্রোমো অ্যাড চালু ও কন্ট্রোল করুন।</p>
           </div>
           <label class="switch" title="Enable/Disable Top Advertising">
             <input type="checkbox" id="ad-enabled" onchange="updateAdPreview()">
@@ -823,7 +823,7 @@
         </div>
         <div class="info-row">
           <strong>Live Web Deployment:</strong>
-          <a href="https://sazib-tv.vercel.app/" target="_blank">https://sazib-tv.vercel.app/ ↗</a>
+          <a href="https://tofun-tv.vercel.app/" target="_blank">https://tofun-tv.vercel.app/ ↗</a>
         </div>
       </div>
       <p class="note">

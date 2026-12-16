@@ -37,9 +37,13 @@
       border-radius: 8px;
     }
     .cp-brand-text {
-      font-weight: 800;
-      font-size: 18px;
-      letter-spacing: 1px;
+      font-weight: 900;
+      font-size: 21px;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #ff2a85 0%, #ff8a00 32%, #fde047 58%, #00f5d4 82%, #60a5fa 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
     .cp-user-pill {
       display: flex;
@@ -383,7 +387,7 @@
             </select>
             <button onclick="reconnectCurrentStream()" style="background:#1e293b; color:#93c5fd; border:1px solid #334155; border-radius:6px; padding:5px 10px; font-size:12px; cursor:pointer;">🔄 Reconnect</button>
           </div>
-          <a href="https://sazib-tv.vercel.app/" target="_blank" style="color:#60a5fa; text-decoration:none;">Open in TV Mode ↗</a>
+          <a href="https://tofun-tv.vercel.app/" target="_blank" style="color:#60a5fa; text-decoration:none;">Open in TV Mode ↗</a>
         </div>
       </div>
 
@@ -470,7 +474,7 @@
       } catch {}
 
       const fetches = [
-        fetch(`https://sazib-tv.vercel.app/api/customers?t=${ts}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : []),
+        fetch(`https://tofun-tv.vercel.app/api/customers?t=${ts}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : []),
         fetch(`/customers.json?t=${ts}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : [])
       ];
       if (gscriptUrl) {

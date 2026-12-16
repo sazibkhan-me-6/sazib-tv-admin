@@ -431,7 +431,7 @@ window.DEFAULT_CHANNELS = [
   {
     "id": "bd-41-channel52",
     "name": "Channel 52",
-    "url": "https://sazib-tv.vercel.app/api/stream?url=http%3A%2F%2Fstr24.l9574.com%2F503.stream%2Ftracks-v1a1%2Fmono.m3u8",
+    "url": "https://tofun-tv.vercel.app/api/stream?url=http%3A%2F%2Fstr24.l9574.com%2F503.stream%2Ftracks-v1a1%2Fmono.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/channel-52.png",
@@ -591,7 +591,7 @@ window.DEFAULT_CHANNELS = [
   {
     "id": "bd-59-probashitv",
     "name": "Probashi TV",
-    "url": "https://sazib-tv.vercel.app/api/stream?url=http%3A%2F%2F158.69.24.53%3A8080%2Fprobashi_tv%2Findex.m3u8",
+    "url": "https://tofun-tv.vercel.app/api/stream?url=http%3A%2F%2F158.69.24.53%3A8080%2Fprobashi_tv%2Findex.m3u8",
     "category": "Bangladesh",
     "group": "Bangladesh",
     "logo": "https://raw.githubusercontent.com/saeidrahmanbd/BDIX-IPTV/main/logos/probashi-tv.png",
