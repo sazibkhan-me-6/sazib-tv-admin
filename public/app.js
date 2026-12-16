@@ -840,6 +840,159 @@ function setupCategoriesDatalist() {
   datalist.innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
 }
 
+// Parse & Import M3U / M3U8 Playlist from Admin Categories Section
+function parseM3uPlaylistText(text, fallbackCategory = '', sourceUrl = '') {
+  const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const parsed = [];
+  let pendingMeta = null;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.startsWith('#EXTINF')) {
+      const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
+      const groupMatch = line.match(/group-title="([^"]*)"/i);
+      const commaIdx = line.lastIndexOf(',');
+      const chName = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : '';
+      pendingMeta = {
+        name: chName || 'Imported Channel',
+        logo: logoMatch ? logoMatch[1].trim() : '',
+        category: (fallbackCategory || (groupMatch ? groupMatch[1].trim() : '') || 'Imported').trim()
+      };
+    } else if (!line.startsWith('#') && /^https?:\/\//i.test(line)) {
+      const meta = pendingMeta || {
+        name: 'Channel ' + (parsed.length + 1),
+        logo: '',
+        category: (fallbackCategory || 'Imported').trim()
+      };
+      parsed.push({
+        id: `m3u-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: meta.name,
+        category: meta.category,
+        group: meta.category,
+        url: line,
+        logo: meta.logo,
+        webUrl: '',
+        active: true
+      });
+      pendingMeta = null;
+    }
+  }
+
+  // If the URL is a direct single .m3u8 media stream (no #EXTINF entries)
+  if (parsed.length === 0 && sourceUrl && /^https?:\/\//i.test(sourceUrl)) {
+    const cleanName = prompt('Single .m3u8 stream detected. Enter channel name:', 'New Live Channel');
+    if (cleanName && cleanName.trim()) {
+      const cat = (fallbackCategory || 'General').trim();
+      parsed.push({
+        id: `m3u-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: cleanName.trim(),
+        category: cat,
+        group: cat,
+        url: sourceUrl.trim(),
+        logo: '',
+        webUrl: '',
+        active: true
+      });
+    }
+  }
+  return parsed;
+}
+
+function mergeImportedM3uChannels(imported) {
+  if (!Array.isArray(imported) || imported.length === 0) return 0;
+  const existingUrls = new Set(channels.map(c => String(c.url || '').trim()));
+  let added = 0;
+  const toPrepend = [];
+  for (const ch of imported) {
+    if (!ch.url || existingUrls.has(ch.url)) continue;
+    existingUrls.add(ch.url);
+    toPrepend.push(ch);
+    added++;
+  }
+  if (added > 0) {
+    channels = [...toPrepend, ...channels];
+    persistChannels(true);
+    if (typeof logAdminAction === 'function') {
+      logAdminAction('M3U_IMPORT', `Imported ${added} channel(s) from M3U / M3U8 into Categories`);
+    }
+  }
+  return added;
+}
+
+async function importM3uFromCategories() {
+  if (!requirePermission('channels')) return;
+  const urlEl = $('cat-m3u-url');
+  const catEl = $('cat-m3u-category');
+  const statusEl = $('cat-m3u-status');
+  const btnEl = $('cat-m3u-btn');
+
+  const url = (urlEl ? urlEl.value.trim() : '');
+  const targetCat = (catEl ? catEl.value.trim() : '');
+  if (!url || !/^https?:\/\//i.test(url)) {
+    showToast('Please enter a valid http/https M3U or M3U8 URL', 'error');
+    return;
+  }
+
+  if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳ Loading...'; }
+  if (statusEl) statusEl.textContent = 'Fetching M3U / M3U8 playlist...';
+
+  try {
+    let text = '';
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (res.ok) text = await res.text();
+    } catch {}
+
+    if (!text) {
+      const proxyRes = await fetch(`https://tofun-tv.vercel.app/api/stream?url=${encodeURIComponent(url)}`, { cache: 'no-store' });
+      if (proxyRes.ok) text = await proxyRes.text();
+    }
+
+    if (!text) {
+      throw new Error('Could not fetch playlist URL');
+    }
+
+    const parsed = parseM3uPlaylistText(text, targetCat, url);
+    const added = mergeImportedM3uChannels(parsed);
+    if (added > 0) {
+      if (urlEl) urlEl.value = '';
+      if (statusEl) statusEl.textContent = `✅ Imported ${added} new channel(s)! Remember to click Live Publish if needed.`;
+      showToast(`✅ Imported ${added} channel(s) from M3U / M3U8!`, 'success');
+    } else {
+      if (statusEl) statusEl.textContent = 'ℹ️ No new channels added (all channels already exist or canceled).';
+      showToast('No new channels were added', 'info');
+    }
+  } catch (err) {
+    if (statusEl) statusEl.textContent = '❌ Failed to load URL: ' + err.message;
+    showToast('Failed to load M3U / M3U8 URL: ' + err.message, 'error');
+  } finally {
+    if (btnEl) { btnEl.disabled = false; btnEl.textContent = '📥 Load Playlist'; }
+  }
+}
+
+function importM3uFileFromCategories(event) {
+  if (!requirePermission('channels')) return;
+  const file = event?.target?.files?.[0];
+  if (!file) return;
+  const catEl = $('cat-m3u-category');
+  const statusEl = $('cat-m3u-status');
+  const targetCat = (catEl ? catEl.value.trim() : '');
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const parsed = parseM3uPlaylistText(String(reader.result || ''), targetCat, '');
+    const added = mergeImportedM3uChannels(parsed);
+    if (statusEl) {
+      statusEl.textContent = added > 0
+        ? `✅ Imported ${added} channel(s) from "${file.name}"!`
+        : `ℹ️ No new channels found in "${file.name}".`;
+    }
+    showToast(added > 0 ? `✅ Imported ${added} channel(s) from ${file.name}!` : 'No new channels found in file', added > 0 ? 'success' : 'info');
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
 function handleSearch() {
   searchQuery = $('search').value.trim().toLowerCase();
   $('clear-search').hidden = searchQuery.length === 0;
