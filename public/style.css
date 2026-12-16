@@ -70,7 +70,7 @@ body {
   object-fit: contain;
   background: transparent;
   padding: 0;
-  box-shadow: 0 4px 14px rgba(255, 42, 133, 0.35);
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
 }
 
 .brand-title {
@@ -78,7 +78,7 @@ body {
   font-weight: 900;
   font-size: 22px;
   letter-spacing: 2px;
-  background: linear-gradient(90deg, #ff2a85 0%, #ff8a00 32%, #fde047 58%, #00f5d4 82%, #60a5fa 100%);
+  background: linear-gradient(135deg, #fecaca 0%, #ef4444 40%, #b91c1c 78%, #7f1d1d 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -1259,7 +1259,7 @@ td.url {
   background: transparent;
   padding: 0;
   object-fit: contain;
-  box-shadow: 0 4px 16px rgba(255, 42, 133, 0.35);
+  box-shadow: 0 4px 16px rgba(220, 38, 38, 0.35);
 }
 
 .admin-login-brand h2 {
@@ -1267,7 +1267,7 @@ td.url {
   font-size: 22px;
   font-weight: 900;
   letter-spacing: 1.5px;
-  background: linear-gradient(90deg, #ff2a85 0%, #ff8a00 32%, #fde047 58%, #00f5d4 82%, #60a5fa 100%);
+  background: linear-gradient(135deg, #fecaca 0%, #ef4444 40%, #b91c1c 78%, #7f1d1d 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
